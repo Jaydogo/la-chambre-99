@@ -81,6 +81,10 @@
     font: 400 18px/1.25 var(--sans); letter-spacing: -.01em; color: #fff; caret-color: #fff;
   }
   .g-input:focus { outline: none; }
+  /* message d'erreur sur la ligne du nom du champ, à droite : n'ajoute aucune hauteur */
+  .g-field { position: relative; }
+  .glass .f-err { position: absolute; top: 10px; right: 12px; margin: 0; color: #FFD3C7; text-transform: uppercase; letter-spacing: .04em; }
+  .glass .err { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .err { margin: 8px 0 0; font: 11px var(--mono); color: #FFD3C7; }
   .send { margin-top: 12px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 0; background: #fff; color: #1A1412; font: 12px var(--mono); text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
   .send:hover { background: rgba(255,255,255,.85); }
@@ -122,7 +126,7 @@
     .g-intro { margin-top: 12px !important; font-size: 16px; }
     .send { min-height: 42px; margin-top: 8px; }
   }
-  .done .big { margin: 0 0 14px; font: italic 300 64px/1 'Newsreader', serif; letter-spacing: -.03em; }
+  .done .big { margin: 0 0 14px; font: italic 300 52px/1 'Newsreader', serif; letter-spacing: -.03em; text-transform: none; }
   .done p { margin: 0 0 4px; font: 12px/1.4 var(--mono); text-transform: uppercase; color: rgba(255,255,255,.85); }
   .done button { margin-top: 24px; min-height: 36px; padding: 0 12px; border: 1px solid rgba(255,255,255,.7); border-radius: 0; background: transparent; color: #fff; font: 12px var(--mono); text-transform: uppercase; cursor: pointer; }
 
