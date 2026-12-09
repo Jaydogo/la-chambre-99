@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#F2F0EA">
 <title>La Chambre 99 — B · Tirage</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,700&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
 <style>
   :root { --paper: #F2F0EA; --ink: #141210; --muted: #77716A; --sans: 'Archivo', system-ui, sans-serif; }
   * { box-sizing: border-box; }
@@ -40,23 +40,66 @@
   .infos dt { font-weight: 700; text-transform: uppercase; }
   .infos dd { margin: 2px 0 0; }
 
-  form { display: grid; gap: 14px; }
-  .form-head { margin-bottom: 8px; }
-  label { display: grid; gap: 2px; font-weight: 700; font-size: 11px; text-transform: uppercase; }
-  input { min-width: 0; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; background: rgb(242 240 234 / 85%); padding: 8px 0; font: 16px var(--sans); color: var(--ink); outline: none; }
-  input:focus { border-bottom-width: 3px; padding-bottom: 6.5px; }
-  input[aria-invalid="true"] { border-bottom-color: #A23B26; }
-  .err { margin: 0; color: #A23B26; font-size: 11px; }
-  .send { margin-top: 14px; min-height: 52px; border: 0; background: var(--ink); color: var(--paper); font: 700 13px var(--sans); text-transform: uppercase; letter-spacing: .04em; display: flex; justify-content: space-between; align-items: center; padding: 0 16px; cursor: pointer; }
-  .done { outline: none; }
-  .done .photo-done { font: 400 64px/1 'Newsreader', serif; font-style: italic; margin: 0 0 18px; }
-  .done p { margin: 0 0 4px; }
-  .done button { margin-top: 18px; border: 0; padding: 0; background: none; font: 700 11px var(--sans); text-transform: uppercase; text-decoration: underline; min-height: 44px; cursor: pointer; color: var(--ink); }
+  /* Formulaire : verre dépoli, même recette que le panneau de réservation Daké */
+  .glass {
+    --g-ink: #1A1412; --g-muted: #7A716B; --ease: cubic-bezier(.2, .8, .2, 1);
+    position: relative; border-radius: 28px; overflow: hidden;
+    background: rgba(255,255,255,.66);
+    -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6);
+    border: 1px solid rgba(255,255,255,.55);
+    box-shadow: 0 30px 90px rgba(26,20,18,.22), inset 0 1px 0 rgba(255,255,255,.6);
+    color: var(--g-ink);
+    margin-inline: calc(-13vw + 12px); /* sur téléphone le verre déborde la colonne : plus de place pour les champs */
+  }
+  .g-head { padding: 22px 22px 0; }
+  .g-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .g-title { margin: 0; font: 300 30px/1 'Newsreader', serif; letter-spacing: -.035em; }
+  .g-title em { font-style: italic; }
+  .g-knock { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.5); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); font-size: 15px; }
+  .g-progress { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 16px; }
+  .g-progress span { height: 2px; border-radius: 2px; background: rgba(26,20,18,.12); position: relative; overflow: hidden; }
+  .g-progress span::after { content: ""; position: absolute; inset: 0; background: var(--g-ink); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease); }
+  .g-progress span.is-on::after { transform: scaleX(1); }
+  .g-step { display: flex; justify-content: space-between; margin-top: 10px; padding-bottom: 6px; font-size: 12px; color: var(--g-muted); }
+
+  form { padding: 14px 22px 0; }
+  .g-field { margin-bottom: 16px; }
+  .g-field label, .g-label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+  .opt { font-weight: 400; color: var(--g-muted); }
+  .g-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .g-input {
+    width: 100%; min-width: 0; font: 16px var(--sans); color: var(--g-ink);
+    padding: 13px 15px; border: 0; border-radius: 14px;
+    background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7);
+    transition: box-shadow .25s var(--ease), background-color .25s;
+  }
+  .g-input:focus { outline: none; background: rgba(255,255,255,.9); box-shadow: inset 0 0 0 1.5px var(--g-ink); }
+  .g-input[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px #A23B26; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(255,255,255,.45); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); font: 14px var(--sans); color: var(--g-ink); cursor: pointer; transition: background-color .25s, color .25s; }
+  .chip:hover { background: rgba(255,255,255,.75); }
+  .chip[aria-pressed="true"] { background: var(--g-ink); color: #F6F1EC; box-shadow: none; }
+  .err { margin: 0 0 12px; color: #A23B26; font-size: 13px; }
+
+  .g-foot { margin: 6px -12px 10px; border-radius: 22px; padding: 12px; background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
+  .send { width: 100%; min-height: 52px; border: 0; border-radius: 999px; background: var(--g-ink); color: #F6F1EC; font: 500 15px var(--sans); display: flex; justify-content: center; gap: 10px; align-items: center; cursor: pointer; transition: transform .3s var(--ease); }
+  .send:active { transform: scale(.98); }
+  .glass.shake { animation: shake .4s; }
+  @keyframes shake { 25% { translate: -6px 0; } 50% { translate: 6px 0; } 75% { translate: -3px 0; } }
+
+  .done { outline: none; padding: 26px 22px 12px; }
+  .done .big { margin: 0 0 10px; font: italic 300 64px/1 'Newsreader', serif; letter-spacing: -.03em; }
+  .done p { margin: 0 0 4px; font-size: 15px; }
+  .recap { display: grid; grid-template-columns: 6em 1fr; gap: 8px 12px; margin: 18px 0 12px; padding: 16px; border-radius: 18px; background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); font-size: 14px; }
+  .recap dt { color: var(--g-muted); }
+  .recap dd { margin: 0; }
+  .done button { min-height: 44px; padding: 0 18px; margin-bottom: 10px; border-radius: 999px; border: 1px solid var(--g-ink); background: transparent; font: 14px var(--sans); color: var(--g-ink); cursor: pointer; }
   .foot { margin-top: 96px; }
 
   @media (min-width: 900px) {
     .news { columns: 7; font-size: 8px; }
     .col { width: 420px; }
+    .glass { margin-inline: -40px; }
   }
 </style>
 </head>
@@ -81,20 +124,43 @@
   </dl>
 
   <div class="row top form-head"><b>Inscription</b><b>Toc toc</b></div>
-  <form data-done="done" novalidate>
-    <label>Prénom<input name="prenom" required autocomplete="given-name"></label>
-    <label>Nom<input name="nom" required autocomplete="family-name"></label>
-    <label>E-mail<input type="email" name="email" required autocomplete="email"></label>
-    <label>Téléphone<input type="tel" name="tel" autocomplete="tel"></label>
-    <p class="err" role="alert" hidden>Il manque prénom, nom ou un e-mail valide.</p>
-    <button class="send" type="submit"><span>Frapper à la porte</span><span aria-hidden="true">→</span></button>
-  </form>
-  <div class="done" id="done" hidden tabindex="-1">
-    <p class="photo-done">Entre.</p>
-    <p>La porte sera ouverte le 13·01·27 à 14 h.</p>
-    <p>Ta demande est notée.</p>
-    <button type="button">Inscrire quelqu'un d'autre</button>
-  </div>
+  <section class="glass" id="glass" aria-labelledby="g-title">
+    <div class="g-head">
+      <div class="g-top">
+        <h2 class="g-title" id="g-title">Frapper à la <em>porte</em></h2>
+        <span class="g-knock" aria-hidden="true">→</span>
+      </div>
+      <div class="g-progress" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="g-step"><span>13·01·27 — 14 h</span><span id="g-count">0/3</span></div>
+    </div>
+
+    <form data-done="done" novalidate>
+      <div class="g-row g-field">
+        <div><label for="f-prenom">Prénom</label><input class="g-input" id="f-prenom" name="prenom" required autocomplete="given-name"></div>
+        <div><label for="f-nom">Nom</label><input class="g-input" id="f-nom" name="nom" required autocomplete="family-name"></div>
+      </div>
+      <div class="g-field"><label for="f-email">E-mail</label><input class="g-input" id="f-email" type="email" name="email" required autocomplete="email"></div>
+      <div class="g-field"><label for="f-tel">Téléphone <span class="opt">(facultatif)</span></label><input class="g-input" id="f-tel" type="tel" name="tel" autocomplete="tel"></div>
+      <div class="g-field">
+        <span class="g-label" id="niv-l">Ton niveau <span class="opt">(facultatif)</span></span>
+        <div class="chips" role="group" aria-labelledby="niv-l">
+          <button type="button" class="chip" aria-pressed="false">Je découvre</button>
+          <button type="button" class="chip" aria-pressed="false">Je danse déjà</button>
+          <button type="button" class="chip" aria-pressed="false">Je battle</button>
+        </div>
+        <input type="hidden" name="niveau">
+      </div>
+      <p class="err" role="alert" hidden>Il manque prénom, nom ou un e-mail valide.</p>
+      <div class="g-foot"><button class="send" type="submit">Frapper à la porte <span aria-hidden="true">→</span></button></div>
+    </form>
+
+    <div class="done" id="done" hidden tabindex="-1">
+      <p class="big">Entre.</p>
+      <p>La porte sera ouverte le 13·01·27 à 14 h.</p>
+      <dl class="recap" id="recap"></dl>
+      <button type="button">Inscrire quelqu'un d'autre</button>
+    </div>
+  </section>
 
   <div class="row foot"><b>La Chambre 99</b><small>@[compte]</small></div>
 </main>
@@ -110,5 +176,38 @@
   document.getElementById('news').innerHTML = article.repeat(14);
 </script>
 <script src="signup.js"></script>
+<script>
+  // Verre : progression, niveau en chips, récapitulatif, secousse si incomplet.
+  const form = document.querySelector('#glass form');
+  const glass = document.getElementById('glass');
+  const req = [...form.elements].filter((el) => el.required);
+  const bars = [...document.querySelectorAll('.g-progress span')];
+  const count = document.getElementById('g-count');
+  const progress = () => {
+    const ok = req.filter((el) => el.value.trim() && el.checkValidity()).length;
+    bars.forEach((b, i) => b.classList.toggle('is-on', i < ok));
+    count.textContent = `${ok}/${req.length}`;
+  };
+  form.addEventListener('input', progress);
+  const chips = [...document.querySelectorAll('.chip')];
+  chips.forEach((c) => c.addEventListener('click', () => {
+    const on = c.getAttribute('aria-pressed') !== 'true';
+    chips.forEach((x) => x.setAttribute('aria-pressed', 'false'));
+    c.setAttribute('aria-pressed', String(on));
+    form.elements.niveau.value = on ? c.textContent : '';
+  }));
+  form.addEventListener('submit', () => {
+    if (!form.checkValidity()) { glass.classList.remove('shake'); void glass.offsetWidth; glass.classList.add('shake'); return; }
+    const d = Object.fromEntries(new FormData(form));
+    const rows = [['Nom', `${d.prenom} ${d.nom}`], ['E-mail', d.email], ['Téléphone', d.tel], ['Niveau', d.niveau]].filter((r) => r[1].trim());
+    const recap = document.getElementById('recap');
+    recap.replaceChildren(...rows.flatMap(([k, v]) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; return [dt, dd]; }));
+  });
+  document.querySelector('#done button').addEventListener('click', () => {
+    chips.forEach((x) => x.setAttribute('aria-pressed', 'false'));
+    form.elements.niveau.value = '';
+    setTimeout(progress);
+  });
+</script>
 </body>
 </html>
