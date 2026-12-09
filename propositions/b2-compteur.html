@@ -136,19 +136,23 @@
     .volet { margin-top: -132px; }
     .glass {
       margin-inline: calc(50% - 50vw + 12px); padding: 36px clamp(32px, 5vw, 80px) 32px;
-      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); grid-template-rows: auto 1fr auto;
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); grid-template-rows: auto auto 1fr auto auto auto;
       column-gap: 8vw; row-gap: 0;
     }
     .g-mark { grid-column: 1 / -1; font-size: 30px; }
-    .g-left { grid-column: 1; grid-row: 2; align-self: end; max-width: 560px; gap: 56px; }
-    .themes { margin-top: 56px; }
+    /* le compteur prend toute la largeur, du bord gauche au bord droit du formulaire */
+    .g-left, .g-lead { display: contents; }
+    .clock { grid-column: 1 / -1; grid-row: 2; margin-top: 32px; gap: 8px; }
+    .themes { grid-column: 1; grid-row: 4; margin-top: 0; max-width: 560px; }
+    .infos { grid-column: 1; grid-row: 5; margin-top: 48px; max-width: 560px; }
     .infos { gap: 24px 32px; }
-    .u-num { font-size: clamp(56px, 5.5vw, 96px); }
-    .unit { padding: 14px 14px 12px; }
+    .u-num { font-size: clamp(72px, 9vw, 168px); }
+    .unit { padding: 16px 18px 12px; }
+    .u-label { font-size: 11px; }
     .g-intro { font-size: 24px; }
     .infos dd { font-size: 18px; }
-    form, .done { grid-column: 2; grid-row: 2; align-self: end; }
-    .g-note { grid-column: 1 / -1; grid-row: 3; padding-top: 40px; }
+    form, .done { grid-column: 2; grid-row: 4 / 6; align-self: end; }
+    .g-note { grid-column: 1 / -1; grid-row: 6; padding-top: 32px; }
     .g-input { font-size: 20px; }
     .g-field { padding: 12px 14px 11px; }
   }
