@@ -52,17 +52,24 @@
     color: #fff;
   }
   .g-mark { font-size: 26px; line-height: 1; font-weight: 300; margin-bottom: 56px; }
-  form { display: grid; gap: 18px; }
-  .g-field { display: grid; gap: 6px; font: 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: rgba(255,255,255,.78); }
-  .g-input {
-    width: 100%; min-width: 0; padding: 10px 0 9px; border: 0; border-radius: 0;
-    border-bottom: 1px solid rgba(255,255,255,.45); background: transparent;
-    font: 400 20px/1.2 var(--sans); letter-spacing: -.01em; color: #fff; caret-color: #fff;
+  /* Champs en tuiles de verre, sans traits : le libellé est dans la tuile */
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  form > :not(.half) { grid-column: 1 / -1; }
+  .g-field {
+    display: grid; gap: 4px; padding: 10px 12px 9px; cursor: text;
+    background: rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+    font: 10.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: rgba(255,255,255,.72);
+    transition: background-color .25s, box-shadow .25s;
   }
-  .g-input:focus { outline: none; border-bottom-color: #fff; }
-  .g-input[aria-invalid="true"] { border-bottom-color: #FFB4A0; }
-  .err { margin: 0; font: 11px var(--mono); color: #FFD3C7; }
-  .send { justify-self: start; margin-top: 10px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 0; background: #fff; color: #1A1412; font: 12px var(--mono); text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
+  .g-field:focus-within { background: rgba(255,255,255,.24); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); color: #fff; }
+  .g-field:has([aria-invalid="true"]) { box-shadow: inset 0 0 0 1px #FFB4A0; }
+  .g-input {
+    width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent;
+    font: 400 18px/1.25 var(--sans); letter-spacing: -.01em; color: #fff; caret-color: #fff;
+  }
+  .g-input:focus { outline: none; }
+  .err { margin: 8px 0 0; font: 11px var(--mono); color: #FFD3C7; }
+  .send { margin-top: 12px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 0; background: #fff; color: #1A1412; font: 12px var(--mono); text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
   .send:hover { background: rgba(255,255,255,.85); }
   .g-note { display: flex; justify-content: space-between; margin: auto 0 0; padding-top: 56px; font: 11px/1.3 var(--mono); text-transform: uppercase; color: rgba(255,255,255,.7); }
   .done { outline: none; }
@@ -99,8 +106,8 @@
       <div><dt>Places · Tarif</dt><dd>[Nb] · [Prix]</dd></div>
     </dl>
     <form data-done="done" novalidate>
-      <label class="g-field">Prénom<input class="g-input" name="prenom" required autocomplete="given-name"></label>
-      <label class="g-field">Nom<input class="g-input" name="nom" required autocomplete="family-name"></label>
+      <label class="g-field half">Prénom<input class="g-input" name="prenom" required autocomplete="given-name"></label>
+      <label class="g-field half">Nom<input class="g-input" name="nom" required autocomplete="family-name"></label>
       <label class="g-field">E-mail<input class="g-input" type="email" name="email" required autocomplete="email"></label>
       <label class="g-field">Téléphone<input class="g-input" type="tel" name="tel" autocomplete="tel"></label>
       <p class="err" role="alert" hidden>Il manque prénom, nom ou un e-mail valide.</p>
