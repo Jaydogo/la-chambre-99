@@ -97,9 +97,9 @@ const go = async (v, id, force = false) => {
 /* ---------- Liste ---------- */
 const filtre = (i) => tab === 'tout' ? true : tab === 'fini' ? ['annulee', 'refusee'].includes(i.statut) : tab === 'paye' ? !!i.paye : i.statut === tab;
 const GROUPES = [
-  ['recue', 'À traiter', 'à confirmer ou à refuser', 'var(--lilac-t)'],
-  ['attente', 'Liste d’attente', 'si une place se libère', 'var(--rose-t)'],
-  ['confirmee', 'Confirmées', 'places réservées', 'var(--sage-t)'],
+  ['recue', 'À traiter', '', 'var(--lilac-t)'],
+  ['attente', 'Liste d’attente', '', 'var(--rose-t)'],
+  ['confirmee', 'Confirmées', '', 'var(--sage-t)'],
   ['fini', 'Annulées et refusées', '', 'var(--muted)'],
 ];
 const groupeDe = (i) => ['annulee', 'refusee'].includes(i.statut) ? 'fini' : i.statut;
@@ -127,7 +127,7 @@ const render = () => {
        ['attente', 't-wait', 'Liste d’attente', n('attente'), n('attente') ? 'en attente d’une place' : 'personne'],
        ['paye', 't-paid', 'Payées', L.filter((i) => i.paye).length, data.paypal ? 'par PayPal' : 'lien PayPal à régler'],
        ['fini', 't-conf', 'Annulées', n('annulee') + n('refusee'), 'annulées ou refusées']]
-      .map(([k, c, t, v, sub]) => `<button class="tile ${c}" type="button" data-tile="${k}" aria-pressed="${tab === k}"><span class="caps">${t}</span><span><b>${v}</b><span class="tile-sub">${sub}</span></span></button>`).join('')}`;
+      .map(([k, c, t, v, sub]) => `<button class="tile ${c}" type="button" data-tile="${k}" aria-pressed="${tab === k}"><span class="caps">${t}</span><b>${v}</b></button>`).join('')}`;
 
   $('#tabs').innerHTML = TABS.map(([k, t]) => {
     const c = k === 'tout' ? L.length : k === 'fini' ? n('annulee') + n('refusee') : n(k);
@@ -137,7 +137,7 @@ const render = () => {
   const q = $('#search').value.trim().toLowerCase();
   const items = L.filter(filtre).filter((i) => !q || `${i.prenom} ${i.nom} ${i.email} ${i.tel}`.toLowerCase().includes(q));
   if (!items.length) {
-    $('#list').innerHTML = `<div class="empty"><b>Rien ici</b><span>${L.length ? 'Aucune inscription dans ce filtre.' : 'Les inscriptions du site arrivent ici automatiquement.'}</span></div>`;
+    $('#list').innerHTML = `<div class="empty"><b>Rien ici</b><span>${L.length ? 'Aucune inscription ici.' : 'Les inscriptions arrivent ici.'}</span></div>`;
   } else {
     $('#list').innerHTML = GROUPES.map(([g, t, sub, dot]) => {
       const gi = items.filter((i) => groupeDe(i) === g);
@@ -289,24 +289,24 @@ const dessiner = () => {
   const i = ed.id && data.inscriptions.find((x) => x.id === ed.id);
   const L = data.inscriptions;
   const nb = ed.mode === 'groupe' ? L.filter((x) => ed.statuts.includes(x.statut)).length : 0;
-  const titre = ed.mode === 'modele' ? M.nom : ed.mode === 'personne' ? `À ${i.prenom} ${i.nom}` : 'Écrire à un groupe';
-  const sous = ed.mode === 'modele' ? M.quand : ed.mode === 'personne' ? i.email : `${nb} personne${nb > 1 ? 's' : ''} · chacune reçoit son e-mail, avec son prénom`;
+  const titre = ed.mode === 'modele' ? M.nom : ed.mode === 'personne' ? `${i.prenom} ${i.nom}` : 'Message groupé';
+  const sous = ed.mode === 'modele' ? M.quand : ed.mode === 'personne' ? i.email : `${nb} personne${nb > 1 ? 's' : ''}`;
   const btnFixe = ed.mode === 'modele' ? 'bouton' in M : !!ed.cle && 'bouton' in M;
   const lien = ed.cle ? lienFixe(ed.cle) : '';
   el.innerHTML = `<button class="back" type="button" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${ed.mode === 'personne' ? 'Sa fiche' : 'E-mails'}</button>
   <div class="ed">
     <div class="ed-f">
       <header class="ed-h"><h2>${esc(titre)}</h2><p>${esc(sous)}</p></header>
-      ${ed.mode !== 'modele' ? `<div class="chips-l"><span class="caps">Partir de</span><div class="chips">${[['', 'Page blanche'], ...ORDRE.map((k) => [k, data.modeles[k].nom])].map(([k, t]) => `<button type="button" class="chip" data-from="${k}" aria-pressed="${ed.cle === k}">${esc(t)}</button>`).join('')}</div></div>` : ''}
+      ${ed.mode !== 'modele' ? `<div class="chips-l"><span class="caps">Modèle</span><div class="chips">${[['', 'Page blanche'], ...ORDRE.map((k) => [k, data.modeles[k].nom])].map(([k, t]) => `<button type="button" class="chip" data-from="${k}" aria-pressed="${ed.cle === k}">${esc(t)}</button>`).join('')}</div></div>` : ''}
       ${ed.mode === 'groupe' ? `<div class="chips-l"><span class="caps">À qui</span><div class="chips">${STATUTS.map(([k, t]) => `<button type="button" class="chip" data-st="${k}" aria-pressed="${ed.statuts.includes(k)}">${t} · ${L.filter((x) => x.statut === k).length}</button>`).join('')}</div></div>` : ''}
-      ${ed.mode === 'modele' && M.auto ? `<label class="switch switch--box"><span>Envoi automatique<small>${m.actif ? 'Part tout seul' : 'Coupé : rien n’est envoyé'}</small></span><input type="checkbox" data-f="actif"${m.actif ? ' checked' : ''}></label>` : ''}
+      ${ed.mode === 'modele' && M.auto ? `<label class="switch switch--box"><span>Envoi automatique<small>${m.actif ? 'Activé' : 'Coupé'}</small></span><input type="checkbox" data-f="actif"${m.actif ? ' checked' : ''}></label>` : ''}
       <div class="ed-card">
         <label class="field">Objet<input class="input" data-f="sujet" maxlength="200" value="${esc(m.sujet)}"></label>
-        <label class="field">Titre · en grand<input class="input" data-f="titre" maxlength="160" value="${esc(m.titre)}" placeholder="Facultatif"></label>
-        <label class="field">Message · ligne vide = paragraphe, **mot** = gras<textarea class="input" data-f="texte" rows="7" maxlength="5000" placeholder="Écris ton message…">${esc(m.texte)}</textarea></label>
+        <label class="field">Titre<input class="input" data-f="titre" maxlength="160" value="${esc(m.titre)}" placeholder="Facultatif"></label>
+        <label class="field">Message<textarea class="input" data-f="texte" rows="7" maxlength="5000" placeholder="**mot** pour mettre en gras">${esc(m.texte)}</textarea></label>
         <div class="chips-l chips-l--in"><span class="caps">Insérer</span><div class="chips">${Object.entries(data.vars).map(([k, t]) => `<button type="button" class="chip chip--v" data-var="{${k}}">${esc(t)}</button>`).join('')}</div></div>
-        ${btnFixe || !ed.cle ? `<div class="${!ed.cle ? 'two' : ''}"><label class="field">Bouton${lien ? ' · mène à ' + lien : ''}<input class="input" data-f="bouton" maxlength="60" value="${esc(m.bouton)}" placeholder="${ed.cle ? 'Sans texte, pas de bouton' : 'Facultatif'}"></label>${!ed.cle ? `<label class="field">Lien du bouton<input class="input" data-f="url" inputmode="url" autocapitalize="off" spellcheck="false" value="${esc(m.url || '')}" placeholder="https://…"></label>` : ''}</div>` : ''}
-        <label class="switch"><span>Date, heure${ed.cle && M.adresse ? ', lieu' : ''} et tarif<small>Le bloc d’infos sous le message</small></span><input type="checkbox" data-f="details"${m.details ? ' checked' : ''}></label>
+        ${btnFixe || !ed.cle ? `<div class="${!ed.cle ? 'two' : ''}"><label class="field">Bouton<input class="input" data-f="bouton" maxlength="60" value="${esc(m.bouton)}" placeholder="Facultatif"></label>${!ed.cle ? `<label class="field">Lien du bouton<input class="input" data-f="url" inputmode="url" autocapitalize="off" spellcheck="false" value="${esc(m.url || '')}" placeholder="https://…"></label>` : ''}</div>` : ''}
+        <label class="switch"><span>Infos du workshop<small>Date, heure${ed.cle && M.adresse ? ', lieu' : ''}, tarif</small></span><input type="checkbox" data-f="details"${m.details ? ' checked' : ''}></label>
       </div>
     </div>
     <div class="ed-p">
@@ -341,7 +341,7 @@ $('#v-edit').addEventListener('input', (e) => {
   ed.m[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
   ed.sale = true;
   if (e.target.tagName === 'TEXTAREA') grandir(e.target);
-  if (f === 'actif') e.target.closest('.switch').querySelector('small').textContent = e.target.checked ? 'Part tout seul' : 'Coupé : rien n’est envoyé';
+  if (f === 'actif') e.target.closest('.switch').querySelector('small').textContent = e.target.checked ? 'Activé' : 'Coupé';
   apercu();
 });
 $('#v-edit').addEventListener('focusin', (e) => { if (e.target.matches('input[data-f]:not([type=checkbox]), textarea[data-f]')) dernierChamp = e.target; });
@@ -458,10 +458,9 @@ const regEtat = () => {
   const v = lireReg();
   $('#cloture-f').classList.toggle('is-vide', !v.cloture);
   const clos = v.cloture && Date.parse(v.cloture) <= Date.now();
-  $('#ouvert-hint').textContent = !v.ouvert ? 'Le formulaire affiche « Inscriptions fermées »'
-    : clos ? 'Fermées : la date de fermeture est passée'
-    : v.cloture ? 'Jusqu’au ' + new Date(v.cloture).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : 'Le formulaire est en ligne';
-  $('#pp-hint').textContent = data.paypal ? `Le bouton mène à ${data.paypal.replace(/^https:\/\//, '')}` : 'Sans lien, pas de bouton de paiement dans les e-mails.';
+  $('#ouvert-hint').textContent = v.ouvert && clos ? 'Date de fermeture passée'
+    : v.ouvert && v.cloture ? 'Jusqu’au ' + new Date(v.cloture).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
+  $('#pp-hint').textContent = data.paypal ? data.paypal.replace(/^https:\/\//, '') : '';
 };
 F.addEventListener('input', regEtat);
 F.addEventListener('change', regEtat);

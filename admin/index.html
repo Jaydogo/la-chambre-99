@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Red+Hat+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=21">
+<link rel="stylesheet" href="admin.css?v=22">
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
@@ -66,9 +66,8 @@
     <!-- E-mails : les modèles envoyés aux inscrits -->
     <section class="page" id="v-mails" hidden>
       <div class="ph"><h1>E-mails</h1></div>
-      <p class="lead">Les e-mails que reçoivent les inscrits. Touche-en un pour changer son texte : l’aperçu suit en direct.</p>
       <div class="box groupe">
-        <p class="caps">Écrire à plusieurs personnes</p>
+        <p class="caps">Écrire à</p>
         <div class="groupe-b" id="groupes"></div>
       </div>
       <div id="modeles"></div>
@@ -84,12 +83,12 @@
         <div class="box">
           <p class="caps">Inscriptions</p>
           <label class="switch"><span>Inscriptions ouvertes<small id="ouvert-hint"></small></span><input type="checkbox" name="ouvert"></label>
-          <label class="field field--date" id="cloture-f">Fermeture automatique<input class="input" name="cloture" type="datetime-local"><em>Aucune · touche pour choisir</em></label>
+          <label class="field field--date" id="cloture-f">Fermeture automatique<input class="input" name="cloture" type="datetime-local"><em>Aucune</em></label>
           <label class="field">Nombre de places<input class="input" name="places" type="number" min="1" max="500" inputmode="numeric"></label>
-          <label class="switch"><span>Liste d’attente quand c’est complet<small>Sinon, le formulaire se ferme</small></span><input type="checkbox" name="attente"></label>
+          <label class="switch"><span>Liste d’attente si complet</span><input type="checkbox" name="attente"></label>
           <div class="choice" role="radiogroup" aria-label="Validation des demandes">
-            <label><input type="radio" name="validation" value="manuelle"><span><b>Je valide chaque demande</b><small>La personne reçoit « Demande reçue », tu confirmes ou refuses ensuite</small></span></label>
-            <label><input type="radio" name="validation" value="auto"><span><b>Automatique</b><small>Lien de paiement tout de suite (ou confirmation s’il n’y a pas de paiement)</small></span></label>
+            <label><input type="radio" name="validation" value="manuelle"><span><b>Je valide chaque demande</b></span></label>
+            <label><input type="radio" name="validation" value="auto"><span><b>Validation automatique</b><small>Le lien de paiement part tout de suite</small></span></label>
           </div>
           <label class="switch"><span>Téléphone obligatoire</span><input type="checkbox" name="tel_requis"></label>
           <label class="switch"><span>M’écrire à chaque inscription</span><input type="checkbox" name="notif"></label>
@@ -101,9 +100,9 @@
             <label class="field">Début<input class="input" name="debut" type="time"></label>
             <label class="field">Fin<input class="input" name="fin" type="time"></label>
           </div>
-          <label class="field">Adresse · envoyée aux confirmés<input class="input" name="adresse" placeholder="12 rue …, 75011 Paris" autocomplete="off"></label>
+          <label class="field">Adresse<input class="input" name="adresse" placeholder="12 rue …, 75011 Paris" autocomplete="off"></label>
           <label class="field">Tarif affiché<input class="input" name="tarif" placeholder="20 €"></label>
-          <label class="field">Infos pratiques · dans la confirmation<textarea class="input" name="infos" rows="3" placeholder="Prévois une tenue souple, de l’eau…"></textarea></label>
+          <label class="field">Infos pratiques<textarea class="input" name="infos" rows="3" placeholder="Prévois une tenue souple, de l’eau…"></textarea></label>
         </div>
         <div class="box">
           <p class="caps">Paiement</p>
@@ -114,14 +113,14 @@
           <p class="hint" id="pp-hint"></p>
         </div>
         <div class="box">
-          <p class="caps">Expéditeur des e-mails</p>
+          <p class="caps">E-mails</p>
           <label class="field">Nom affiché<input class="input" name="expediteur" placeholder="La Chambre 99"></label>
-          <label class="field">Signature · en bas de chaque e-mail<input class="input" name="signature" placeholder="Drickson"></label>
-          <label class="field">Les réponses arrivent sur<input class="input" name="reponse" type="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="drickson@dake.studio"></label>
+          <label class="field">Signature<input class="input" name="signature" placeholder="Drickson"></label>
+          <label class="field">Réponses sur<input class="input" name="reponse" type="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="drickson@dake.studio"></label>
         </div>
         <div class="box">
           <p class="caps">Accès</p>
-          <label class="field">Nouveau code · 6 caractères min.<input class="input" id="newcode" type="password" autocomplete="new-password"></label>
+          <label class="field">Nouveau code<input class="input" id="newcode" type="password" autocomplete="new-password"></label>
           <div class="row-btns">
             <button class="btn btn--ghost btn--s" type="button" data-a="code">Changer le code</button>
             <button class="btn btn--ghost btn--s" type="button" data-a="logout">Se déconnecter</button>
@@ -175,6 +174,6 @@
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="admin.js?v=20"></script>
+<script src="admin.js?v=22"></script>
 </body>
 </html>
