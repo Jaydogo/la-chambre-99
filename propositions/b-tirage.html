@@ -85,12 +85,20 @@
   .send:hover { background: rgba(255,255,255,.85); }
   .g-note { display: flex; justify-content: space-between; margin: 0; font: 11px/1.3 var(--mono); text-transform: uppercase; color: rgba(255,255,255,.7); }
   .g-note a { color: inherit; text-decoration: none; }
+  .g-left { display: flex; flex-direction: column; gap: 28px; }
+  .g-lead p { margin: 0; }
+  .g-date { font: 700 clamp(56px, 18vw, 112px)/.9 var(--sans); letter-spacing: -.035em; }
+  .g-count { margin-top: 10px !important; font: 12px/1 var(--mono); letter-spacing: .04em; color: rgba(255,255,255,.8); font-variant-numeric: tabular-nums; }
+  .g-intro { margin-top: 18px !important; max-width: 28ch; font: 300 19px/1.2 'Newsreader', serif; letter-spacing: -.01em; }
   .done { outline: none; }
   /* Petits écrans : on resserre pour que tout tienne dans la hauteur */
   @media (max-height: 700px) {
     .g-field { padding: 7px 10px 6px; }
     .g-input { font-size: 16px; }
     .infos { gap: 10px 14px; }
+    .g-left { gap: 18px; }
+    .g-date { font-size: 52px; }
+    .g-intro { margin-top: 12px !important; font-size: 16px; }
     .send { min-height: 42px; margin-top: 8px; }
   }
   .done .big { margin: 0 0 14px; font: italic 300 64px/1 'Newsreader', serif; letter-spacing: -.03em; }
@@ -110,7 +118,10 @@
       column-gap: 8vw; row-gap: 0;
     }
     .g-mark { grid-column: 1 / -1; font-size: 30px; }
-    .infos { grid-column: 1; grid-row: 2; align-self: end; max-width: 520px; gap: 24px 32px; }
+    .g-left { grid-column: 1; grid-row: 2; align-self: end; max-width: 560px; gap: 40px; }
+    .infos { gap: 24px 32px; }
+    .g-date { font-size: clamp(96px, 11vw, 168px); }
+    .g-intro { font-size: 24px; }
     .infos dd { font-size: 18px; }
     form, .done { grid-column: 2; grid-row: 2; align-self: end; }
     .g-note { grid-column: 1 / -1; grid-row: 3; padding-top: 40px; }
@@ -135,12 +146,19 @@
 <main class="volet col" aria-label="Inscription">
   <div class="glass">
     <div class="g-mark" aria-hidden="true"><span>✳</span><span class="g-swap" id="g-scroll"><span class="g-scroll">Scroll</span><span class="g-title">Inscription*</span></span></div>
-    <dl class="infos">
-      <div><dt>Date</dt><dd>13 janvier 2027</dd></div>
-      <div><dt>Heure</dt><dd>14 h</dd></div>
-      <div><dt>Lieu</dt><dd>[Adresse]</dd></div>
-      <div><dt>Places · Tarif</dt><dd>[Nb] · [Prix]</dd></div>
-    </dl>
+    <div class="g-left">
+      <div class="g-lead">
+        <p class="g-date">13.01.27</p>
+        <p class="g-count" id="g-count" aria-live="off">J−00 · 00:00:00</p>
+        <p class="g-intro">Une porte, une pièce, un cercle. On écoute, on cherche, on se répond.</p>
+      </div>
+      <dl class="infos">
+        <div><dt>Heure</dt><dd>14 h</dd></div>
+        <div><dt>Lieu</dt><dd>[Adresse]</dd></div>
+        <div><dt>Places</dt><dd>[Nb]</dd></div>
+        <div><dt>Tarif</dt><dd>[Prix]</dd></div>
+      </dl>
+    </div>
     <form data-done="done" novalidate>
       <label class="g-field half">Prénom<input class="g-input" name="prenom" required autocomplete="given-name"></label>
       <label class="g-field half">Nom<input class="g-input" name="nom" required autocomplete="family-name"></label>
@@ -171,6 +189,19 @@
 </script>
 <script src="signup.js"></script>
 <script>
+  // Compte à rebours jusqu'au 13 janvier 2027, 14 h (heure de Paris).
+  const target = Date.parse('2027-01-13T14:00:00+01:00');
+  const out = document.getElementById('g-count');
+  const pad = (n) => String(n).padStart(2, '0');
+  const tick = () => {
+    const left = Math.max(0, Math.floor((target - Date.now()) / 1000));
+    if (!left) { out.textContent = "C'est aujourd'hui · 14 h"; return; }
+    const d = Math.floor(left / 86400), h = Math.floor(left / 3600) % 24, m = Math.floor(left / 60) % 60, sec = left % 60;
+    out.textContent = `J−${pad(d)} · ${pad(h)}:${pad(m)}:${pad(sec)}`;
+    setTimeout(tick, 1000 - (Date.now() % 1000));
+  };
+  tick();
+
   // « Scroll » disparaît dès qu'on fait défiler. La page rouvre toujours en haut.
   history.scrollRestoration = 'manual';
   const hint = document.getElementById('g-scroll');
