@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#F2F0EA">
 <title>La Chambre 99 — B · Tirage</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400;700&family=Archivo:wdth,wght@100..125,400..700&family=Pinyon+Script&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400;700&family=Archivo:wdth,wght@100..125,400..700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
 <style>
   :root { --paper: #F2F0EA; --ink: #141210; --muted: #77716A; --sans: 'Archivo', system-ui, sans-serif; }
   * { box-sizing: border-box; }
@@ -95,7 +95,7 @@
   .unit { display: grid; gap: 6px; padding: 10px 10px 8px; background: rgba(255,255,255,.12); }
   .u-label { font: 10px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: rgba(255,255,255,.72); }
   .u-num { display: flex; font: 700 clamp(34px, 11vw, 96px)/1.2 var(--mono); margin-block: -.1em; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
-  .digit { display: block; overflow: hidden; height: 1.2em; }
+  .digit { display: block; height: 1.2em; clip-path: inset(0 -50%); }
   .digit i { display: block; font-style: normal; line-height: 1.2em; }
   .digit.roll i { animation: roll .45s cubic-bezier(.2, .8, .2, 1); }
   @keyframes roll { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -103,7 +103,7 @@
   /* Les deux thèmes, comme sur le visuel : 99 en script, texte en capitales larges */
   .themes { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 28px; }
   .themes li { display: flex; align-items: center; gap: 10px; }
-  .t-num { font: 400 34px/1 'Pinyon Script', cursive; color: #fff; }
+  .t-num { display: block; width: auto; height: 30px; }
   .themes li > span:last-child { font: 400 11.5px/1.15 var(--sans); font-stretch: 125%; text-transform: uppercase; letter-spacing: .02em; }
   .g-count { margin-top: 10px !important; font: 12px/1 var(--mono); letter-spacing: .04em; color: rgba(255,255,255,.8); font-variant-numeric: tabular-nums; }
   .g-intro { margin-top: 18px !important; max-width: 28ch; font: 300 19px/1.2 'Newsreader', serif; letter-spacing: -.01em; }
@@ -115,7 +115,7 @@
     .infos { gap: 10px 14px; }
     .g-intro { display: none; }
     .themes { margin-top: 12px; }
-    .t-num { font-size: 28px; }
+    .t-num { height: 26px; }
     .g-left { gap: 18px; }
     .u-num { font-size: 10vw; }
     .g-intro { margin-top: 12px !important; font-size: 16px; }
@@ -177,8 +177,8 @@
           <div class="unit"><span class="u-label">Sec</span><span class="u-num" data-u="s">00</span></div>
         </div>
         <ul class="themes">
-          <li><span class="t-num">99</span><span>Façons d'utiliser<br>l'espace</span></li>
-          <li><span class="t-num">99</span><span>Changements<br>d'énergie</span></li>
+          <li><img class="t-num" src="../assets/99.png" alt="99" width="131" height="90"><span>Façons d'utiliser<br>l'espace</span></li>
+          <li><img class="t-num" src="../assets/99.png" alt="99" width="131" height="90"><span>Changements<br>d'énergie</span></li>
         </ul>
         <p class="g-intro">Une porte, une pièce, un cercle. On écoute, on cherche, on se répond.</p>
       </div>
