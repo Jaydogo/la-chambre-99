@@ -190,7 +190,7 @@
 <div class="news" aria-hidden="true" id="news"></div>
 
 <section class="plate col">
-  <div class="row top"><b>13.01.27</b><b>Drickson</b></div>
+  <div class="row top"><b data-info="date">13.01.27</b><b>Drickson</b></div>
   <div class="photo">
     <video src="assets/hero.mp4" poster="assets/poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Un danseur freestyle face à un ventilateur"></video>
     <img src="assets/logo.png" alt="La Chambre 99">
@@ -215,7 +215,7 @@
         </ul>
       </div>
       <dl class="infos">
-        <div><dt>Date</dt><dd>13.01.27</dd></div>
+        <div><dt>Date</dt><dd data-info="date">13.01.27</dd></div>
         <div><dt>Heure</dt><dd data-info="debut">14:00</dd></div>
         <div><dt>Lieu</dt><dd data-info="adresse">Envoyé à la confirmation</dd></div>
         <div><dt>Tarif</dt><dd data-info="tarif">À venir</dd></div>
@@ -232,7 +232,7 @@
     </form>
     <div class="done" id="done" hidden tabindex="-1">
       <p class="big">À bientôt.</p>
-      <p>13.01.27 — <span data-info="debut">14:00</span></p>
+      <p><span data-info="date">13.01.27</span> — <span data-info="debut">14:00</span></p>
       <p data-done-msg>Ta demande est enregistrée.</p>
       <p data-done-sub>Tu reçois un e-mail de confirmation.</p>
       <button type="button">Inscrire quelqu'un d'autre</button>
@@ -261,7 +261,7 @@
   let lastW = innerWidth;
   addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(resizeTimer); resizeTimer = setTimeout(fill, 200); });
 </script>
-<script src="inscription.js?v=2"></script>
+<script src="inscription.js?v=3"></script>
 <script>
   // Compteur en tuiles : chaque chiffre qui change roule vers le haut.
   // l'heure de début réglée dans /admin arrive par inscription.js (événement c99-debut)

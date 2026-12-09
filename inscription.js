@@ -46,7 +46,7 @@ const check = (el) => {
     case 'prenom': return v ? '' : 'Obligatoire';
     case 'nom': return v ? '' : 'Obligatoire';
     case 'email': return !v ? 'Obligatoire' : EMAIL.test(v) ? '' : 'Invalide';
-    case 'tel': return !v || PHONE.test(v) ? '' : 'Invalide';
+    case 'tel': return !v ? (el.required ? 'Obligatoire' : '') : PHONE.test(v) ? '' : 'Invalide';
     default: return el.required && !v ? 'Obligatoire' : '';
   }
 };
@@ -126,6 +126,8 @@ document.querySelectorAll('form[data-done]').forEach((form) => {
       } else if (rep?.erreur === 'champs') {
         (rep.champs || []).forEach((n) => { const el = form.elements[n]; if (el) { el.msg.textContent = 'Invalide'; el.msg.hidden = false; el.setAttribute('aria-invalid', 'true'); } });
         notify('Vérifie les champs en rouge.', false);
+      } else if (rep?.erreur === 'complet') {
+        notify('C’est complet, désolé.', false); etat();
       } else if (rep?.erreur === 'ferme') {
         notify('Les inscriptions sont fermées.', false);
       } else if (rep?.erreur === 'trop') {
@@ -136,14 +138,14 @@ document.querySelectorAll('form[data-done]').forEach((form) => {
       return;
     }
 
-    const attente = rep.statut === 'attente';
+    const attente = rep.statut === 'attente', paiement = rep.suite === 'paiement', conf = rep.statut === 'confirmee';
     notify(attente ? 'Ajouté à la liste d’attente' : 'Inscription envoyée');
     const big = done.querySelector('.big');
     if (big) big.textContent = attente ? `Liste d’attente, ${data.prenom}.` : `À bientôt, ${data.prenom}.`;
     const msg = done.querySelector('[data-done-msg]');
-    if (msg) msg.textContent = attente ? `Le workshop est complet : tu es n° ${rep.rang || 1} sur la liste d’attente.` : 'Ta demande est enregistrée.';
+    if (msg) msg.textContent = attente ? `Le workshop est complet : tu es n° ${rep.rang || 1} sur la liste d’attente.` : conf ? 'Ta place est confirmée.' : paiement ? 'Une place t’attend.' : 'Ta demande est enregistrée.';
     const sub = done.querySelector('[data-done-sub]');
-    if (sub) sub.textContent = attente ? 'Si une place se libère, tu reçois un e-mail.' : 'Tu reçois un e-mail, puis la confirmation de ta place.';
+    if (sub) sub.textContent = attente ? 'Si une place se libère, tu reçois un e-mail.' : conf ? 'Tout est dans l’e-mail que tu viens de recevoir.' : paiement ? 'Règle-la avec le lien reçu par e-mail : ta place est confirmée dès le paiement.' : 'Tu reçois un e-mail, puis la confirmation de ta place.';
     etat();
     tried = false;
     if (err) err.hidden = true;
@@ -173,8 +175,11 @@ const etat = async () => {
   const send = form.querySelector('.send');
   let line = form.querySelector('.places');
   if (!line) { line = document.createElement('p'); line.className = 'places'; send.insertAdjacentElement('afterend', line); }
+  const tel = form.elements.tel;
+  if (tel) { tel.required = !!e.tel_requis; tel.closest('label').firstChild.textContent = e.tel_requis ? 'Téléphone' : 'Téléphone · facultatif'; }
+  send.disabled = false;
   if (!e.ouvert) {
-    send.textContent = 'Inscriptions fermées'; send.disabled = true; line.textContent = '';
+    send.textContent = e.complet ? 'Complet' : 'Inscriptions fermées'; send.disabled = true; line.textContent = e.complet ? 'Toutes les places sont prises' : '';
   } else if (e.complet) {
     send.textContent = 'Rejoindre la liste d’attente'; line.textContent = 'Complet · liste d’attente ouverte';
   } else {

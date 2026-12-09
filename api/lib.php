@@ -41,11 +41,24 @@ function c99_reglages() {
     'tarif' => '',          // texte affiché, ex. « 20 € »
     'montant' => 0,         // en euros, pour le lien PayPal
     'paypal' => '',         // lien paypal.me de Drickson
+    'date' => '2027-01-13', // jour du workshop
     'debut' => '14:00',
     'fin' => '17:00',
     'infos' => '',          // infos pratiques envoyées avec la confirmation
     'notif' => true,        // e-mail à Drickson à chaque inscription
+    'attente' => true,      // liste d'attente quand c'est complet (sinon : complet, inscriptions fermées)
+    'validation' => 'manuelle', // 'manuelle' : Drickson valide chaque demande ; 'auto' : lien de paiement ou confirmation tout de suite
+    'cloture' => '',        // fermeture automatique des inscriptions, 'AAAA-MM-JJTHH:MM'
+    'tel_requis' => false,  // téléphone obligatoire dans le formulaire
+    'expediteur' => 'La Chambre 99', // nom affiché comme expéditeur des e-mails
+    'signature' => 'Drickson',       // dernière ligne des e-mails
+    'reponse' => '',        // adresse de réponse (vide : drickson@dake.studio)
   ];
+}
+// Inscriptions ouvertes en ce moment : interrupteur + date de clôture
+function c99_ouvert($r) {
+  if (!$r['ouvert']) return false;
+  return !$r['cloture'] || time() < strtotime($r['cloture']);
 }
 function c99_save_reglages($r) {
   return (bool) @file_put_contents(c99_dir() . '/reglages.json', json_encode($r, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
@@ -77,17 +90,19 @@ function c99_rang_attente($list, $id) {
   return 0;
 }
 
-function c99_jour($fmt = 'long') {
+function c99_jour($r = null) {
   $jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   $mois = ['', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-  $t = strtotime(C99_EVENT_DEBUT);
+  $t = c99_debut_ts($r);
   return ucfirst($jours[date('w', $t)]) . ' ' . date('j', $t) . ' ' . $mois[date('n', $t)] . ' ' . date('Y', $t);
 }
-// Début du workshop (timestamp) : la date fixe + l'heure réglée dans /admin
+// Début du workshop (timestamp) : la date et l'heure réglées dans /admin
 function c99_debut_ts($r = null) {
   $r = $r ?: c99_reglages();
-  return strtotime(date('Y-m-d', strtotime(C99_EVENT_DEBUT)) . ' ' . ($r['debut'] ?: '14:00'));
+  $d = preg_match('/^\d{4}-\d{2}-\d{2}$/', $r['date'] ?? '') ? $r['date'] : date('Y-m-d', strtotime(C99_EVENT_DEBUT));
+  return strtotime($d . ' ' . ($r['debut'] ?: '14:00'));
 }
+function c99_date_courte($r = null) { return date('d.m.y', c99_debut_ts($r)); }
 function c99_horaires($r) {
   $h = fn($s) => preg_match('/^(\d{1,2}):(\d\d)$/', trim($s), $m) ? str_pad($m[1], 2, '0', STR_PAD_LEFT) . ':' . $m[2] : $s;
   return $h(date('H:i', c99_debut_ts($r))) . ($r['fin'] ? ' – ' . $h($r['fin']) : '');
@@ -116,7 +131,7 @@ function c99_en_ligne() {
 /* E-mail aux couleurs de La Chambre 99 : HTML + texte.
    Blocs : texte (paragraphe, **gras**), ['titre' => …], ['details' => [[libellé, valeur, lien?], …]], ['cta' => …, 'url' => …, 'note' => …]
    Hors ligne (en local), l'e-mail est écrit dans chambre99-data/mails/ au lieu d'être envoyé. */
-function c99_mail($to, $subject, $blocks, $extra = []) {
+function c99_rendu($subject, $blocks) {
   $h = fn($s) => htmlspecialchars(preg_replace('/ ([?!:;])/u', "\u{00A0}$1", (string)$s), ENT_QUOTES, 'UTF-8');
   $gras = fn($html) => preg_replace('/\*\*(.+?)\*\*/u', '<strong style="font-weight:600">$1</strong>', $html);
   $nu = fn($s) => str_replace('**', '', (string)$s);
@@ -157,14 +172,18 @@ function c99_mail($to, $subject, $blocks, $extra = []) {
     . "<tr><td style=\"padding:40px 32px 20px;background:#FFFFFF\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">"
     . "<tr><td style=\"padding:0 0 44px\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr>"
     . "<td align=\"left\" valign=\"middle\"><a href=\"" . C99_SITE . "\" style=\"text-decoration:none\"><img src=\"" . C99_SITE . "/assets/logo-noir.png\" width=\"150\" height=\"29\" alt=\"La Chambre 99\" style=\"display:block;width:150px;height:auto;border:0\"></a></td>"
-    . "<td align=\"right\" valign=\"middle\" style=\"$sans;font-size:11px;line-height:15px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:$ink\">Drickson</td>"
+    . "<td align=\"right\" valign=\"middle\" style=\"$sans;font-size:11px;line-height:15px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:$ink\">" . $h(c99_reglages()['signature'] ?: 'Drickson') . "</td>"
     . "</tr></table></td></tr>"
     . "$rows</table></td></tr>"
     . "<tr><td style=\"padding:22px 0 0\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td style=\"$mono;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:$ink\">Workshop freestyle</td><td align=\"right\" style=\"$mono;font-size:11px;letter-spacing:1px;text-transform:uppercase\"><a href=\"https://www.instagram.com/drickson99/\" style=\"color:$ink;text-decoration:none\">@drickson99</a></td></tr>"
     . "<tr><td colspan=\"2\" style=\"padding:6px 0 0;$mono;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:$mute\">Avec Drickson · " . C99_MAIL . "</td></tr></table></td></tr>"
     . '</table></td></tr></table></body></html>';
   $text = implode("\n\n", $plain) . "\n\n—\nLa Chambre 99 · Workshop freestyle\n@drickson99 · " . C99_MAIL;
-
+  return [$html, $text];
+}
+function c99_mail($to, $subject, $blocks, $extra = []) {
+  [$html, $text] = c99_rendu($subject, $blocks);
+  $r = c99_reglages();
   if (!c99_en_ligne()) {
     $d = c99_dir() . '/mails'; @mkdir($d, 0700);
     @file_put_contents("$d/" . date('Ymd-His') . '-' . substr(md5($to . $subject . microtime()), 0, 6) . '.html', "<!-- À : $to · Objet : $subject -->\n" . $html);
@@ -172,7 +191,8 @@ function c99_mail($to, $subject, $blocks, $extra = []) {
   }
   $b = 'c99' . bin2hex(random_bytes(8));
   $enc = fn($s) => '=?UTF-8?B?' . base64_encode($s) . '?=';
-  $headers = 'From: ' . $enc('La Chambre 99') . ' <' . C99_MAIL . ">\r\nReply-To: " . ($extra['Reply-To'] ?? C99_MAIL)
+  $rep = filter_var($r['reponse'] ?? '', FILTER_VALIDATE_EMAIL) ? $r['reponse'] : C99_MAIL;
+  $headers = 'From: ' . $enc(trim($r['expediteur'] ?? '') ?: 'La Chambre 99') . ' <' . C99_MAIL . ">\r\nReply-To: " . ($extra['Reply-To'] ?? $rep)
     . "\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=\"$b\"";
   foreach ($extra as $k => $v) if ($k !== 'Reply-To') $headers .= "\r\n$k: $v";
   $body = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($text))
@@ -180,80 +200,119 @@ function c99_mail($to, $subject, $blocks, $extra = []) {
   return @mail($to, $enc($subject), $body, $headers, '-f' . C99_MAIL);
 }
 
-// Les e-mails envoyés aux inscrits
+// Les e-mails envoyés aux inscrits : des modèles que Drickson modifie dans /admin (E-mails).
 function c99_details($r, $avecAdresse = true) {
   return ['details' => [
-    ['Date', c99_jour()],
+    ['Date', c99_jour($r)],
     ['Heure', c99_horaires($r)],
     $avecAdresse && $r['adresse'] ? ['Lieu', $r['adresse'], 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($r['adresse'])] : null,
     $r['tarif'] ? ['Tarif', $r['tarif']] : null,
   ]];
 }
-function c99_paypal_bloc($r, $i) {
-  $url = c99_paypal($r['paypal'], (float)$r['montant']);
-  if (!$url) return [];
-  return [
-    'Pour bloquer ta place, il reste à la régler par PayPal, en quelques secondes. Choisis bien **« Entre proches »** :',
-    ['cta' => 'Régler ma place' . ($r['montant'] ? ' · ' . c99_eur($r['montant']) : ''), 'url' => $url, 'note' => 'Paiement par PayPal · choisis **« Entre proches »**'],
-  ];
-}
 function c99_lien($i) { return C99_SITE . '/r/' . $i['jeton']; }
 
-function c99_mail_recue($i, $r) {
-  return c99_mail($i['email'], 'La Chambre 99 · Demande reçue', [
-    ['titre' => 'Demande reçue, ' . $i['prenom'] . '.'],
-    'Merci pour ton inscription au workshop **La Chambre 99**. Ta demande est enregistrée : je te confirme ta place très vite, par e-mail.',
-    c99_details($r, false),
-    'Une question ? Réponds simplement à cet e-mail.',
-    'Drickson',
-  ], ['Auto-Submitted' => 'auto-replied']);
+/* Modèles d'origine. auto : envoyé tout seul (peut être coupé) ; bouton : texte du bouton (le lien est fixe) ;
+   details : date, heure, tarif (+ lieu si adresse) ; adresse : lieu affiché (seulement aux confirmés). */
+function c99_modeles_defaut() {
+  return [
+    'recue' => ['nom' => 'Demande reçue', 'quand' => 'Envoyé dès qu’une personne s’inscrit', 'auto' => true, 'actif' => true,
+      'sujet' => 'La Chambre 99 · Demande reçue', 'titre' => 'Demande reçue, {prenom}.',
+      'texte' => "Merci pour ton inscription au workshop **La Chambre 99**. Ta demande est enregistrée : je te confirme ta place très vite, par e-mail.\n\nUne question ? Réponds simplement à cet e-mail.",
+      'details' => true, 'adresse' => false],
+    'attente' => ['nom' => 'Liste d’attente', 'quand' => 'Envoyé quand on s’inscrit alors que c’est complet, ou quand tu passes quelqu’un en attente', 'auto' => true, 'actif' => true,
+      'sujet' => 'La Chambre 99 · Liste d’attente', 'titre' => 'Liste d’attente, {prenom}.',
+      'texte' => "Le workshop **La Chambre 99** est complet pour l’instant. Tu es sur la liste d’attente (position {rang}) : si une place se libère, je t’écris tout de suite.",
+      'details' => true, 'adresse' => false],
+    'paiement' => ['nom' => 'Lien de paiement', 'quand' => 'Envoyé quand tu valides une demande avec paiement', 'bouton' => 'Régler ma place · {montant}',
+      'sujet' => 'La Chambre 99 · Règle ta place', 'titre' => 'Plus qu’une étape, {prenom}.',
+      'texte' => "Une place t’attend au workshop **La Chambre 99**. Pour la bloquer, règle-la par PayPal en quelques secondes. Choisis bien **« Entre proches »**.\n\nDès réception du paiement, je te confirme ta place par e-mail.",
+      'details' => true, 'adresse' => false],
+    'confirmee' => ['nom' => 'Place confirmée', 'quand' => 'Envoyé quand la place est confirmée (après le paiement s’il y en a un)', 'bouton' => 'Voir ma place',
+      'sujet' => 'La Chambre 99 · Ta place est confirmée', 'titre' => 'C’est confirmé, {prenom}.',
+      'texte' => "Ta place au workshop **La Chambre 99** est confirmée. Voici l’essentiel, et sur ta page : l’itinéraire, l’ajout à ton calendrier, et l’annulation si tu ne peux plus venir.\n\nÀ très vite !",
+      'details' => true, 'adresse' => true],
+    'rappel' => ['nom' => 'Rappel', 'quand' => 'À envoyer toi-même aux confirmés, quelques jours avant', 'bouton' => 'Voir ma place',
+      'sujet' => 'La Chambre 99 · C’est bientôt', 'titre' => 'C’est bientôt, {prenom}.',
+      'texte' => "Petit rappel : le workshop **La Chambre 99**, c’est {date} à {heure}. Tout est sur ta page : l’adresse, l’itinéraire et le calendrier.\n\nPrévois une tenue dans laquelle tu bouges bien.",
+      'details' => true, 'adresse' => true],
+    'libre' => ['nom' => 'Une place s’est libérée', 'quand' => 'Proposé quand tu remets quelqu’un « à confirmer »',
+      'sujet' => 'La Chambre 99 · Une place s’est libérée', 'titre' => 'Une place pour toi, {prenom}.',
+      'texte' => "Une place s’est libérée au workshop **La Chambre 99** : ta demande repasse en tête, je te confirme très vite.",
+      'details' => true, 'adresse' => false],
+    'annulee' => ['nom' => 'Annulation', 'quand' => 'Envoyé quand une personne annule sa place (et proposé si tu l’annules)', 'auto' => true, 'actif' => true,
+      'sujet' => 'La Chambre 99 · Place annulée', 'titre' => 'C’est noté, {prenom}.',
+      'texte' => "Ta place au workshop **La Chambre 99** est annulée. Merci d’avoir prévenu : elle va pouvoir profiter à quelqu’un d’autre.\n\nSi tu changes d’avis, réinscris-toi sur le site tant qu’il reste de la place.",
+      'details' => false, 'adresse' => false],
+    'refusee' => ['nom' => 'Refus', 'quand' => 'Proposé quand tu refuses une demande',
+      'sujet' => 'La Chambre 99 · Ta demande', 'titre' => 'Merci, {prenom}.',
+      'texte' => "Je ne peux malheureusement pas te proposer de place pour cette session de **La Chambre 99**. Merci pour ton envie : on se croise à la prochaine.",
+      'details' => false, 'adresse' => false],
+  ];
 }
-function c99_mail_attente($i, $r, $rang) {
-  return c99_mail($i['email'], 'La Chambre 99 · Liste d’attente', [
-    ['titre' => 'Liste d’attente, ' . $i['prenom'] . '.'],
-    'Le workshop **La Chambre 99** est complet pour l’instant. Ta demande est enregistrée sur la liste d’attente' . ($rang ? " (position $rang)" : '') . ' : si une place se libère, je t’écris tout de suite.',
-    c99_details($r, false),
-    'Drickson',
-  ], ['Auto-Submitted' => 'auto-replied']);
+const C99_CHAMPS_MODELE = ['sujet' => 200, 'titre' => 160, 'texte' => 5000, 'bouton' => 60];
+function c99_modeles() {
+  $perso = json_decode(@file_get_contents(c99_dir() . '/modeles.json') ?: '{}', true) ?: [];
+  $out = [];
+  foreach (c99_modeles_defaut() as $k => $d) {
+    $p = array_intersect_key($perso[$k] ?? [], array_flip(['sujet', 'titre', 'texte', 'bouton', 'details', 'actif']));
+    $out[$k] = $p + $d + ['cle' => $k, 'perso' => !empty($perso[$k])];
+    $out[$k]['cle'] = $k; $out[$k]['perso'] = !empty($perso[$k]);
+  }
+  return $out;
 }
-// Confirmation : envoyée une fois le paiement reçu (ou directement si pas de paiement). Jamais de lien PayPal ici.
-function c99_mail_confirmee($i, $r) {
-  return c99_mail($i['email'], 'La Chambre 99 · Ta place est confirmée', [
-    ['titre' => 'C’est confirmé, ' . $i['prenom'] . '.'],
-    'Ta place au workshop **La Chambre 99** est confirmée. Voici l’essentiel :',
-    c99_details($r),
-    $r['infos'] ?: '',
-    ['cta' => 'Voir ma place', 'url' => c99_lien($i)],
-    'Sur ta page : l’adresse, l’itinéraire, l’ajout à ton calendrier, et l’annulation si tu ne peux plus venir.',
-    'À très vite,',
-    'Drickson',
-  ]);
+function c99_save_modele($k, $v) {
+  $f = c99_dir() . '/modeles.json';
+  $perso = json_decode(@file_get_contents($f) ?: '{}', true) ?: [];
+  if ($v === null) unset($perso[$k]); else $perso[$k] = $v;
+  return (bool) @file_put_contents($f, json_encode($perso, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
 }
-// Étape avant la confirmation : le lien de paiement. La place est confirmée par un autre e-mail une fois payée.
-function c99_mail_paypal($i, $r) {
-  return c99_mail($i['email'], 'La Chambre 99 · Règle ta place', array_merge([
-    ['titre' => 'Plus qu’une étape, ' . $i['prenom'] . '.'],
-    'Une place t’attend au workshop **La Chambre 99**.',
-  ], c99_paypal_bloc($r, $i), [
-    c99_details($r, false),
-    'Dès réception du paiement, je te confirme ta place par e-mail.',
-    'Drickson',
-  ]));
+
+// Variables utilisables dans les textes : {prenom}, {date}…
+const C99_VARS = ['prenom' => 'Prénom', 'nom' => 'Nom', 'date' => 'Date', 'heure' => 'Heure', 'lieu' => 'Lieu', 'tarif' => 'Tarif', 'montant' => 'Montant', 'rang' => 'Rang d’attente'];
+function c99_remplir($s, $i, $r, $rang = 0) {
+  $v = [
+    '{prenom}' => $i['prenom'] ?? '', '{nom}' => $i['nom'] ?? '',
+    '{date}' => mb_strtolower(c99_jour($r)), '{heure}' => date('H:i', c99_debut_ts($r)),
+    '{lieu}' => $r['adresse'] ?: 'à venir', '{tarif}' => $r['tarif'] ?: '',
+    '{montant}' => $r['montant'] ? c99_eur($r['montant']) : ($r['tarif'] ?: ''),
+    '{rang}' => $rang ?: '1',
+  ];
+  return trim(preg_replace('/ +· *$/u', '', strtr((string)$s, $v)));
 }
-function c99_mail_refusee($i, $r) {
-  return c99_mail($i['email'], 'La Chambre 99 · Ta demande', [
-    ['titre' => 'Merci, ' . $i['prenom'] . '.'],
-    'Je ne peux malheureusement pas te proposer de place pour cette session de **La Chambre 99**. Merci pour ton envie : on se croise à la prochaine.',
-    'Drickson',
-  ]);
+
+/* Corps d'un e-mail : titre, paragraphes (ligne vide = nouveau paragraphe, **gras**), infos, bouton, signature.
+   $m : un modèle (ou un message libre : sujet, titre, texte, bouton, url). */
+function c99_blocs($m, $i, $r, $rang = 0) {
+  $f = fn($s) => c99_remplir($s, $i, $r, $rang);
+  $blocs = [];
+  if (trim($m['titre'] ?? '') !== '') $blocs[] = ['titre' => $f($m['titre'])];
+  foreach (preg_split('/\n\s*\n/', str_replace("\r", '', (string)($m['texte'] ?? ''))) as $p) if (trim($p) !== '') $blocs[] = $f(trim($p));
+  if (!empty($m['details'])) $blocs[] = c99_details($r, !empty($m['adresse']));
+  if (($m['cle'] ?? '') === 'confirmee' && $r['infos']) $blocs[] = $r['infos'];
+  $url = match ($m['cle'] ?? '') {
+    'paiement' => c99_paypal($r['paypal'], (float)$r['montant']),
+    'confirmee', 'rappel' => c99_lien($i),
+    default => $m['url'] ?? '',
+  };
+  if (trim($m['bouton'] ?? '') !== '' && $url) {
+    $b = ['cta' => $f($m['bouton']), 'url' => $url];
+    if (($m['cle'] ?? '') === 'paiement') $b['note'] = 'Paiement par PayPal · choisis **« Entre proches »**';
+    $blocs[] = $b;
+  }
+  $sig = trim($r['signature'] ?? '');
+  if ($sig !== '') $blocs[] = $sig;
+  return $blocs;
 }
-function c99_mail_place_libre($i, $r) {
-  return c99_mail($i['email'], 'La Chambre 99 · Une place s’est libérée', [
-    ['titre' => 'Une place pour toi, ' . $i['prenom'] . '.'],
-    'Une place s’est libérée au workshop **La Chambre 99** : ta demande repasse en tête, je te confirme très vite.',
-    c99_details($r, false),
-    'Drickson',
-  ]);
+// Envoie le modèle $k à la personne. null : modèle automatique coupé (rien n'est envoyé).
+function c99_envoyer($k, $i, $r, $rang = 0, $forcer = false) {
+  $m = c99_modeles()[$k] ?? null;
+  if (!$m) return false;
+  if (!empty($m['auto']) && empty($m['actif']) && !$forcer) return null;
+  return c99_mail($i['email'], c99_remplir($m['sujet'], $i, $r, $rang), c99_blocs($m, $i, $r, $rang),
+    in_array($k, ['recue', 'attente', 'annulee'], true) ? ['Auto-Submitted' => 'auto-replied'] : []);
+}
+function c99_ecrire($m, $i, $r) {
+  return c99_mail($i['email'], c99_remplir($m['sujet'], $i, $r), c99_blocs($m, $i, $r, c99_rang_attente(c99_list(), $i['id'] ?? '')));
 }
 // Pour Drickson
 function c99_mail_notif($sujet, $lignes) {

@@ -30,7 +30,7 @@ $pp = c99_paypal($r['paypal'], (float)$r['montant']);
 $vue = fn($i) => [
   'ok' => true,
   'prenom' => $i['prenom'], 'statut' => $i['statut'],
-  'jour' => c99_jour(), 'horaires' => c99_horaires($r),
+  'jour' => c99_jour($r), 'date' => c99_date_courte($r), 'debut' => date('H:i', c99_debut_ts($r)), 'horaires' => c99_horaires($r),
   'adresse' => $i['statut'] === 'confirmee' ? $r['adresse'] : '',
   'tarif' => $r['tarif'], 'infos' => $i['statut'] === 'confirmee' ? $r['infos'] : '',
   'paypal' => $i['statut'] === 'confirmee' && !$i['paye'] && $i['paypal_envoye'] && $pp ? $pp : '',
@@ -49,9 +49,13 @@ $res = c99_with_list(function (&$list) use ($t) {
     $moi = $x;
   }
   unset($x);
-  return ['i' => $moi, 'libere' => c99_prises($list) < $avant, 'attente' => count(array_filter($list, fn($y) => $y['statut'] === 'attente'))];
+  return ['i' => $moi, 'moi' => true, 'libere' => c99_prises($list) < $avant, 'attente' => count(array_filter($list, fn($y) => $y['statut'] === 'attente'))];
 });
 $i = $res['i'];
+if (!empty($res['moi'])) {
+  $ok = c99_envoyer('annulee', $i, $r);
+  if ($ok !== null) c99_with_list(function (&$list) use ($i, $ok) { foreach ($list as &$x) if ($x['id'] === $i['id']) c99_log($x, 'E-mail « Annulation »' . ($ok ? ' envoyé' : ' : échec d’envoi')); });
+}
 if (!empty($res['libere'])) {
   c99_mail_notif('La Chambre 99 · Annulation : ' . $i['prenom'] . ' ' . $i['nom'], [
     ['titre' => 'Une place s’est libérée.'],

@@ -7,11 +7,16 @@ require __DIR__ . '/lib.php';
 $r = c99_reglages();
 $etat = function ($list) use ($r) {
   $prises = c99_prises($list);
+  $complet = $prises >= (int)$r['places'];
   return [
-    'ouvert' => (bool)$r['ouvert'],
+    'ouvert' => c99_ouvert($r) && (!$complet || $r['attente']),
+    'attente' => (bool)$r['attente'],
+    'tel_requis' => (bool)$r['tel_requis'],
+    'date' => c99_date_courte($r),
+    'jour' => c99_jour($r),
     'places' => (int)$r['places'],
     'restantes' => max(0, (int)$r['places'] - $prises),
-    'complet' => $prises >= (int)$r['places'],
+    'complet' => $complet,
     'adresse' => $r['adresse'],
     'tarif' => $r['tarif'],
     'debut' => date('H:i', c99_debut_ts($r)),
@@ -37,9 +42,10 @@ $bad = [];
 if ($i['prenom'] === '') $bad[] = 'prenom';
 if ($i['nom'] === '') $bad[] = 'nom';
 if (!filter_var($i['email'], FILTER_VALIDATE_EMAIL) || !preg_match('/\.[^.@]{2,}$/', $i['email'])) $bad[] = 'email';
-if ($i['tel'] !== '' && !preg_match('/^\+?[\d\s.\-()]{10,}$/', $i['tel'])) $bad[] = 'tel';
+if ($i['tel'] === '' && $r['tel_requis']) $bad[] = 'tel';
+elseif ($i['tel'] !== '' && !preg_match('/^\+?[\d\s.\-()]{10,}$/', $i['tel'])) $bad[] = 'tel';
 if ($bad) c99_reply(400, ['ok' => false, 'erreur' => 'champs', 'champs' => $bad]);
-if (!$r['ouvert']) c99_reply(403, ['ok' => false, 'erreur' => 'ferme']);
+if (!c99_ouvert($r)) c99_reply(403, ['ok' => false, 'erreur' => 'ferme']);
 
 // Limite : 20 inscriptions par heure et par adresse IP (des amis peuvent s’inscrire sur le même wifi)
 $ipf = c99_dir() . '/ip.json';
@@ -55,22 +61,39 @@ $res = c99_with_list(function (&$list) use ($i, $r) {
   foreach ($list as $x) {
     if ($x['email'] === $i['email'] && !in_array($x['statut'], ['annulee', 'refusee'], true)) return ['deja' => $x['statut']];
   }
+  $complet = c99_prises($list) >= (int)$r['places'];
+  if ($complet && !$r['attente']) return ['complet' => true];
   $i += [
     'id' => date('Ymd-His') . '-' . bin2hex(random_bytes(3)),
     'jeton' => bin2hex(random_bytes(16)),
-    'statut' => c99_prises($list) >= (int)$r['places'] ? 'attente' : 'recue',
+    'statut' => $complet ? 'attente' : 'recue',
     'cree' => date('c'), 'maj' => date('c'),
     'note' => '', 'paypal_envoye' => null, 'paye' => null, 'mails' => [],
   ];
   $list[] = $i;
   return ['i' => $i, 'rang' => c99_rang_attente($list, $i['id'])];
 });
+if (isset($res['complet'])) c99_reply(409, ['ok' => false, 'erreur' => 'complet']);
 if (isset($res['deja'])) c99_reply(409, ['ok' => false, 'erreur' => 'deja', 'statut' => $res['deja']]);
 
 $i = $res['i'];
-$ok = $i['statut'] === 'attente' ? c99_mail_attente($i, $r, $res['rang']) : c99_mail_recue($i, $r);
-c99_with_list(function (&$list) use ($i, $ok) {
-  foreach ($list as &$x) if ($x['id'] === $i['id']) c99_log($x, ($i['statut'] === 'attente' ? 'Liste d’attente' : 'Demande reçue') . ($ok ? '' : ' (échec d’envoi)'));
+/* Validation automatique : sans attendre Drickson, la personne reçoit le lien de paiement
+   (ou sa confirmation directement s'il n'y a pas de paiement). */
+$auto = $i['statut'] === 'recue' && $r['validation'] === 'auto';
+$pp = c99_paypal($r['paypal'], (float)$r['montant']);
+if ($auto && !$pp) {
+  $i = c99_with_list(function (&$list) use ($i) {
+    foreach ($list as &$x) if ($x['id'] === $i['id']) { $x['statut'] = 'confirmee'; $x['maj'] = date('c'); c99_log($x, 'Confirmée automatiquement'); return $x; }
+  });
+}
+if ($auto && $pp) {
+  c99_with_list(function (&$list) use ($i) { foreach ($list as &$x) if ($x['id'] === $i['id']) $x['paypal_envoye'] = date('c'); });
+}
+$k = $i['statut'] === 'attente' ? 'attente' : ($i['statut'] === 'confirmee' ? 'confirmee' : ($auto ? 'paiement' : 'recue'));
+$ok = c99_envoyer($k, $i, $r, $res['rang']);
+$noms = ['attente' => 'Liste d’attente', 'confirmee' => 'Confirmation', 'paiement' => 'Lien de paiement', 'recue' => 'Demande reçue'];
+c99_with_list(function (&$list) use ($i, $ok, $k, $noms) {
+  foreach ($list as &$x) if ($x['id'] === $i['id']) c99_log($x, $ok === null ? 'Inscription (e-mail automatique coupé)' : 'E-mail « ' . $noms[$k] . ' »' . ($ok ? ' envoyé' : ' : échec d’envoi'));
 });
 if ($r['notif']) {
   c99_mail_notif('La Chambre 99 · Nouvelle inscription : ' . $i['prenom'] . ' ' . $i['nom'], [
@@ -78,8 +101,8 @@ if ($r['notif']) {
     ['details' => [
       ['E-mail', $i['email'], 'mailto:' . $i['email']],
       $i['tel'] ? ['Téléphone', $i['tel'], 'tel:' . preg_replace('/[^\d+]/', '', $i['tel'])] : null,
-      ['Statut', $i['statut'] === 'attente' ? 'Liste d’attente (n° ' . $res['rang'] . ')' : 'À confirmer'],
+      ['Statut', $i['statut'] === 'attente' ? 'Liste d’attente (n° ' . $res['rang'] . ')' : ($i['statut'] === 'confirmee' ? 'Confirmée automatiquement' : ($auto ? 'Lien de paiement envoyé' : 'À confirmer'))],
     ]],
   ]);
 }
-c99_reply(200, ['ok' => true, 'statut' => $i['statut'], 'rang' => $res['rang']]);
+c99_reply(200, ['ok' => true, 'statut' => $i['statut'], 'rang' => $res['rang'], 'suite' => $k]);

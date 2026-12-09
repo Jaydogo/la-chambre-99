@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Red+Hat+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=4">
+<link rel="stylesheet" href="admin.css?v=20">
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
@@ -40,6 +40,7 @@
     <a class="logo" href="../" target="_blank" rel="noopener" title="Ouvrir le site"><img src="../assets/logo.png" alt="La Chambre 99" width="780" height="150"></a>
     <nav class="side-nav" aria-label="Sections">
       <button type="button" data-view="liste" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18.5 19.5c-.3-2-1.2-3.4-2.6-4.3"/></svg><span>Inscriptions</span><i class="nav-n" data-n></i></button>
+      <button type="button" data-view="mails"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13"/><path d="M4 6.5l8 6.5 8-6.5"/></svg><span>E-mails</span></button>
       <button type="button" data-view="reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h8.5M17.5 8H20M4 16h2.5M11.5 16H20"/><circle cx="15" cy="8" r="2.5"/><circle cx="9" cy="16" r="2.5"/></svg><span>Réglages</span></button>
       <a href="api.php?a=export" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Export</span></a>
       <a href="../" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9h17M7 6.8h.01M9.5 6.8h.01"/></svg><span>Le site</span></a>
@@ -50,7 +51,7 @@
   <main class="views">
     <!-- Inscriptions -->
     <section class="page" id="v-liste">
-      <div class="ph"><h1>Inscriptions</h1><button class="round" type="button" data-a="rafraichir" aria-label="Actualiser" title="Actualiser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4.5v3.5h-3.5"/></svg></button></div>
+      <div class="ph"><h1>Inscriptions</h1><div class="ph-acts"><a class="round" href="api.php?a=export" download aria-label="Exporter en tableur" title="Exporter en tableur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a><button class="round" type="button" data-a="rafraichir" aria-label="Actualiser" title="Actualiser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4.5v3.5h-3.5"/></svg></button></div></div>
       <div class="dash" id="dash"></div>
       <div class="bar">
         <div class="seg" id="tabs" role="tablist" aria-label="Filtrer"></div>
@@ -62,53 +63,74 @@
     <!-- Fiche d'une inscription -->
     <section class="page" id="v-fiche" hidden></section>
 
+    <!-- E-mails : les modèles envoyés aux inscrits -->
+    <section class="page" id="v-mails" hidden>
+      <div class="ph"><h1>E-mails</h1></div>
+      <p class="lead">Les e-mails que reçoivent les inscrits. Touche-en un pour changer son texte : l’aperçu suit en direct.</p>
+      <div class="box groupe">
+        <p class="caps">Écrire à plusieurs personnes</p>
+        <div class="groupe-b" id="groupes"></div>
+      </div>
+      <div id="modeles"></div>
+    </section>
+
+    <!-- Éditeur : un modèle, ou un message à une personne / un groupe -->
+    <section class="page" id="v-edit" hidden></section>
+
     <!-- Réglages -->
     <section class="page" id="v-reglages" hidden>
       <div class="ph"><h1>Réglages</h1></div>
       <form class="settings" id="reg-form" novalidate>
         <div class="box">
           <p class="caps">Inscriptions</p>
-          <label class="switch"><span>Inscriptions ouvertes</span><input type="checkbox" name="ouvert"></label>
+          <label class="switch"><span>Inscriptions ouvertes<small id="ouvert-hint"></small></span><input type="checkbox" name="ouvert"></label>
+          <label class="field field--date" id="cloture-f">Fermeture automatique<input class="input" name="cloture" type="datetime-local"><em>Aucune · touche pour choisir</em></label>
           <label class="field">Nombre de places<input class="input" name="places" type="number" min="1" max="500" inputmode="numeric"></label>
-          <label class="switch"><span>M'envoyer un e-mail à chaque inscription</span><input type="checkbox" name="notif"></label>
+          <label class="switch"><span>Liste d’attente quand c’est complet<small>Sinon, le formulaire se ferme</small></span><input type="checkbox" name="attente"></label>
+          <div class="choice" role="radiogroup" aria-label="Validation des demandes">
+            <label><input type="radio" name="validation" value="manuelle"><span><b>Je valide chaque demande</b><small>La personne reçoit « Demande reçue », tu confirmes ou refuses ensuite</small></span></label>
+            <label><input type="radio" name="validation" value="auto"><span><b>Automatique</b><small>Lien de paiement tout de suite (ou confirmation s’il n’y a pas de paiement)</small></span></label>
+          </div>
+          <label class="switch"><span>Téléphone obligatoire</span><input type="checkbox" name="tel_requis"></label>
+          <label class="switch"><span>M’écrire à chaque inscription</span><input type="checkbox" name="notif"></label>
         </div>
         <div class="box">
           <p class="caps">Le workshop</p>
-          <label class="field">Adresse<input class="input" name="adresse" placeholder="12 rue …, 75011 Paris"></label>
+          <label class="field">Date<input class="input" name="date" type="date"></label>
           <div class="two">
-            <label class="field">Heure de début<input class="input" name="debut" placeholder="14:00" inputmode="numeric"></label>
-            <label class="field">Heure de fin<input class="input" name="fin" placeholder="17:00" inputmode="numeric"></label>
+            <label class="field">Début<input class="input" name="debut" type="time"></label>
+            <label class="field">Fin<input class="input" name="fin" type="time"></label>
           </div>
+          <label class="field">Adresse · envoyée aux confirmés<input class="input" name="adresse" placeholder="12 rue …, 75011 Paris" autocomplete="off"></label>
           <label class="field">Tarif affiché<input class="input" name="tarif" placeholder="20 €"></label>
-          <label class="field">Infos pratiques (dans l'e-mail de confirmation)<textarea class="input" name="infos" rows="3" placeholder="Prévois une tenue souple, de l'eau…"></textarea></label>
+          <label class="field">Infos pratiques · dans la confirmation<textarea class="input" name="infos" rows="3" placeholder="Prévois une tenue souple, de l’eau…"></textarea></label>
         </div>
         <div class="box">
-          <p class="caps">PayPal</p>
-          <div class="two">
-            <label class="field">Ton lien PayPal<input class="input" name="paypal" placeholder="paypal.me/drickson" inputmode="url" autocapitalize="off"></label>
+          <p class="caps">Paiement</p>
+          <div class="two two--pp">
+            <label class="field">Lien PayPal<input class="input" name="paypal" placeholder="paypal.me/drickson" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
             <label class="field">Montant (€)<input class="input" name="montant" placeholder="20" inputmode="decimal"></label>
           </div>
           <p class="hint" id="pp-hint"></p>
         </div>
-        <button class="btn btn--full" type="button" data-a="reg-save">Enregistrer</button>
-
         <div class="box">
-          <p class="caps">E-mails</p>
-          <p class="hint">Reçois un exemple sur drickson@dake.studio :</p>
-          <div class="row-btns">
-            <button class="btn btn--ghost btn--s" type="button" data-a="test" data-q="recue">Demande reçue</button>
-            <button class="btn btn--ghost btn--s" type="button" data-a="test" data-q="confirmee">Confirmation</button>
-            <button class="btn btn--ghost btn--s" type="button" data-a="test" data-q="attente">Liste d'attente</button>
-            <button class="btn btn--ghost btn--s" type="button" data-a="test" data-q="paypal">Lien PayPal</button>
-          </div>
+          <p class="caps">Expéditeur des e-mails</p>
+          <label class="field">Nom affiché<input class="input" name="expediteur" placeholder="La Chambre 99"></label>
+          <label class="field">Signature · en bas de chaque e-mail<input class="input" name="signature" placeholder="Drickson"></label>
+          <label class="field">Les réponses arrivent sur<input class="input" name="reponse" type="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="drickson@dake.studio"></label>
         </div>
         <div class="box">
           <p class="caps">Accès</p>
-          <label class="field">Nouveau code (6 caractères min.)<input class="input" id="newcode" type="password" autocomplete="new-password"></label>
+          <label class="field">Nouveau code · 6 caractères min.<input class="input" id="newcode" type="password" autocomplete="new-password"></label>
           <div class="row-btns">
             <button class="btn btn--ghost btn--s" type="button" data-a="code">Changer le code</button>
             <button class="btn btn--ghost btn--s" type="button" data-a="logout">Se déconnecter</button>
           </div>
+        </div>
+        <div class="savebar" id="savebar" hidden>
+          <span>Non enregistré</span>
+          <button class="btn btn--ghost btn--s" type="button" data-a="reg-reset">Annuler</button>
+          <button class="btn btn--s" type="button" data-a="reg-save">Enregistrer</button>
         </div>
       </form>
     </section>
@@ -117,15 +139,15 @@
   <!-- Téléphone : barre du bas -->
   <nav class="tabbar" aria-label="Sections">
     <button type="button" data-view="liste" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18.5 19.5c-.3-2-1.2-3.4-2.6-4.3"/></svg><span>Inscriptions</span><i class="nav-n" data-n></i></button>
-    <button type="button" data-view="reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h8.5M17.5 8H20M4 16h2.5M11.5 16H20"/><circle cx="15" cy="8" r="2.5"/><circle cx="9" cy="16" r="2.5"/></svg><span>Réglages</span></button>
-    <a href="api.php?a=export" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Export</span></a>
+    <button type="button" data-view="mails"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13"/><path d="M4 6.5l8 6.5 8-6.5"/></svg><span>E-mails</span></button>
+      <button type="button" data-view="reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h8.5M17.5 8H20M4 16h2.5M11.5 16H20"/><circle cx="15" cy="8" r="2.5"/><circle cx="9" cy="16" r="2.5"/></svg><span>Réglages</span></button>
     <a href="../" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9h17M7 6.8h.01M9.5 6.8h.01"/></svg><span>Le site</span></a>
   </nav>
 </div>
 
 <!-- Confirmer une inscription -->
 <dialog class="modal" id="confirm">
-  <form method="dialog" class="modal-box">
+  <form method="dialog" class="modal-box" tabindex="-1" autofocus>
     <p class="caps">Confirmer la place</p>
     <p class="modal-name" id="confirm-name"></p>
     <p class="hint" id="confirm-hint">Elle reçoit l'e-mail de confirmation avec le lien vers sa place : date, adresse, itinéraire, calendrier et annulation.</p>
@@ -138,7 +160,21 @@
   </form>
 </dialog>
 
+<!-- Questions (remplace les fenêtres du navigateur) -->
+<dialog class="modal" id="ask">
+  <form method="dialog" class="modal-box" tabindex="-1" autofocus>
+    <p class="caps" id="ask-k"></p>
+    <p class="modal-name" id="ask-t"></p>
+    <p class="hint" id="ask-h"></p>
+    <label class="switch" id="ask-mail-wrap"><span id="ask-mail-l"></span><input type="checkbox" id="ask-mail"></label>
+    <div class="row-btns row-btns--end">
+      <button class="btn btn--ghost" value="non">Retour</button>
+      <button class="btn" value="oui" id="ask-ok">OK</button>
+    </div>
+  </form>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="admin.js?v=14"></script>
+<script src="admin.js?v=20"></script>
 </body>
 </html>
