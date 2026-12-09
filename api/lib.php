@@ -124,37 +124,38 @@ function c99_mail($to, $subject, $blocks, $extra = []) {
   $sans = "font-family:'Helvetica Neue',Helvetica,Arial,sans-serif";
   $mono = "font-family:'SF Mono',Menlo,Consolas,'Courier New',monospace";
   $serif = "font-family:Georgia,'Times New Roman',serif";
+  $wide = "font-family:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;font-stretch:125%;font-weight:600";
   $rows = ''; $plain = [];
   foreach ($blocks as $b) {
     if ($b === '' || $b === null) continue;
     if (is_string($b)) {
-      $rows .= "<tr><td style=\"padding:0 0 16px;$sans;font-size:15px;line-height:24px;color:$ink\">" . $gras(nl2br($h($b))) . '</td></tr>';
+      $rows .= "<tr><td style=\"padding:0 0 20px;$sans;font-size:15px;line-height:25px;color:$ink\">" . $gras(nl2br($h($b))) . '</td></tr>';
       $plain[] = $nu($b);
     } elseif (isset($b['titre'])) {
-      $rows .= "<tr><td style=\"padding:0 0 22px;$serif;font-style:italic;font-size:34px;line-height:38px;letter-spacing:-0.5px;color:$ink\">" . $h($b['titre']) . '</td></tr>';
+      $rows .= "<tr><td style=\"padding:12px 0 32px;$wide;font-size:28px;line-height:34px;letter-spacing:-0.3px;color:$ink\">" . $h($b['titre']) . '</td></tr>';
       $plain[] = $b['titre'];
     } elseif (isset($b['details'])) {
       $t = '';
       foreach ($b['details'] as $d) {
         if (!$d) continue;
         $val = !empty($d[2]) ? '<a href="' . $h($d[2]) . "\" style=\"color:$ink;text-decoration:underline;text-decoration-color:#BDB5AA\">" . $h($d[1]) . '</a>' : $h($d[1]);
-        $t .= "<tr><td width=\"92\" valign=\"top\" style=\"width:92px;padding:11px 12px 11px 0;border-top:1px solid $line;$mono;font-size:10px;line-height:20px;letter-spacing:1px;text-transform:uppercase;color:$mute\">" . $h($d[0]) . '</td>'
-          . "<td valign=\"top\" style=\"padding:11px 0;border-top:1px solid $line;$sans;font-size:15px;line-height:20px;color:$ink\">$val</td></tr>";
+        $t .= "<tr><td width=\"92\" valign=\"top\" style=\"width:92px;padding:15px 12px 15px 0;border-top:1px solid $line;$mono;font-size:10px;line-height:20px;letter-spacing:1px;text-transform:uppercase;color:$mute\">" . $h($d[0]) . '</td>'
+          . "<td valign=\"top\" style=\"padding:15px 0;border-top:1px solid $line;$sans;font-size:15px;line-height:20px;color:$ink\">$val</td></tr>";
         $plain[] = $d[0] . ' : ' . $d[1] . (!empty($d[2]) ? " ($d[2])" : '');
       }
-      $rows .= "<tr><td style=\"padding:4px 0 26px\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;border-bottom:1px solid $line\">$t</table></td></tr>";
+      $rows .= "<tr><td style=\"padding:8px 0 32px\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;border-bottom:1px solid $line\">$t</table></td></tr>";
     } elseif (isset($b['cta'])) {
-      $rows .= "<tr><td style=\"padding:2px 0 " . (isset($b['note']) ? '8' : '22') . "px\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td align=\"center\" bgcolor=\"$ink\" style=\"background:$ink\"><a href=\"" . $h($b['url']) . "\" style=\"display:block;padding:17px 24px;$mono;font-size:13px;line-height:18px;letter-spacing:1px;text-transform:uppercase;color:#FFFFFF;text-decoration:none\">" . $h($b['cta']) . '</a></td></tr></table></td></tr>';
-      if (isset($b['note'])) $rows .= "<tr><td align=\"center\" style=\"padding:0 0 22px;$sans;font-size:12px;line-height:18px;color:$mute\">" . $gras($h($b['note'])) . '</td></tr>';
+      $rows .= "<tr><td style=\"padding:2px 0 " . (isset($b['note']) ? '10' : '30') . "px\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td align=\"center\" bgcolor=\"$ink\" style=\"background:$ink\"><a href=\"" . $h($b['url']) . "\" style=\"display:block;padding:19px 24px;$mono;font-size:13px;line-height:18px;letter-spacing:1px;text-transform:uppercase;color:#FFFFFF;text-decoration:none\">" . $h($b['cta']) . '</a></td></tr></table></td></tr>';
+      if (isset($b['note'])) $rows .= "<tr><td align=\"center\" style=\"padding:0 0 30px;$sans;font-size:12px;line-height:18px;color:$mute\">" . $gras($h($b['note'])) . '</td></tr>';
       $plain[] = $b['cta'] . ' : ' . $b['url'] . (isset($b['note']) ? "\n" . $nu($b['note']) : '');
     }
   }
-  $html = '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>' . $h($subject) . '</title></head>'
-    . "<body style=\"margin:0;padding:0;background:$paper\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"$paper\" style=\"background:$paper\"><tr><td align=\"center\" style=\"padding:32px 16px\">"
+  $html = '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>' . $h($subject) . '</title><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,600&amp;display=swap" rel="stylesheet"></head>'
+    . "<body style=\"margin:0;padding:0;background:$paper\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"$paper\" style=\"background:$paper\"><tr><td align=\"center\" style=\"padding:40px 16px\">"
     . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px">'
     // En tête de la carte blanche : le logo noir, puis la date et l'heure comme sur l'affiche
-    . "<tr><td style=\"padding:32px 24px 12px;background:#FFFFFF\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">"
-    . "<tr><td style=\"padding:0 0 32px\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr>"
+    . "<tr><td style=\"padding:40px 32px 20px;background:#FFFFFF\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">"
+    . "<tr><td style=\"padding:0 0 44px\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr>"
     . "<td align=\"left\" valign=\"middle\"><a href=\"" . C99_SITE . "\" style=\"text-decoration:none\"><img src=\"" . C99_SITE . "/assets/logo-noir.png\" width=\"150\" height=\"29\" alt=\"La Chambre 99\" style=\"display:block;width:150px;height:auto;border:0\"></a></td>"
     . "<td align=\"right\" valign=\"middle\" style=\"$sans;font-size:11px;line-height:15px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:$ink\">Drickson</td>"
     . "</tr></table></td></tr>"
