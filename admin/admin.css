@@ -1,7 +1,8 @@
 /* La Chambre 99 · back office
    Structure du BO staging Daké (tuiles de synthèse, liste, fiche, barre du bas),
    matière du formulaire du site : verre teinté sur la photo floutée, libellés mono dans les tuiles.
-   Formes : actions en pilule (boutons, filtres, puces, barre du bas, notification), cartes aux angles adoucis. */
+   Formes : deux familles seulement. Angles droits pour les surfaces (cartes, tuiles, champs, fenêtres),
+   ovale pour ce qui se touche (boutons, filtres, puces, barre du bas, notification, interrupteurs). Pas d'entre-deux. */
 :root {
   color-scheme: dark;
   --sans: 'Archivo', system-ui, sans-serif;
@@ -23,7 +24,7 @@
   --sand: rgba(220,194,170,.26);  --sand-t: #F1E2D2;
   --bad: #FFB4A0;
   --spring: cubic-bezier(.2,.9,.25,1);
-  --r-pill: 999px; --r-card: 22px; --r-in: 16px;
+  --r-pill: 999px; --r-card: 0; --r-in: 0;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -263,7 +264,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .av { border-radius: 50%; }
 .switch input, .switch input::after { border-radius: var(--r-pill); }
 .gauge, .gauge i { border-radius: var(--r-pill); }
-.fiche .f-block:first-of-type { border-radius: calc(var(--r-card) - 4px); }
 .group::before, .pill::before { border-radius: 50%; }
 .field--date { position: relative; }
 .field--date em { display: none; font-style: normal; color: rgba(255,255,255,.38); pointer-events: none; }
@@ -349,8 +349,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .ed-h h2 { margin: 0; font: 500 clamp(28px, 7.5vw, 40px)/1.02 var(--sans); font-stretch: 125%; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .ed-h p { margin: 8px 0 0; font: 11px/1.45 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
 .ed-card { display: grid; gap: 4px; padding: 4px; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); }
-.ed-card .field:first-child { border-top-left-radius: calc(var(--r-card) - 5px); border-top-right-radius: calc(var(--r-card) - 5px); }
-.ed-card > :last-child { border-bottom-left-radius: calc(var(--r-card) - 5px); border-bottom-right-radius: calc(var(--r-card) - 5px); }
 .ed-card textarea.input { min-height: 150px; resize: none; line-height: 1.5; }
 .chips-l { display: grid; gap: 8px; min-width: 0; }
 .chips-l--in { padding: 8px 12px 10px; }
