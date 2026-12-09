@@ -94,9 +94,9 @@
   .clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
   .unit { display: grid; gap: 6px; padding: 10px 10px 8px; background: rgba(255,255,255,.12); }
   .u-label { font: 10px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: rgba(255,255,255,.72); }
-  .u-num { display: flex; font: 700 clamp(34px, 11vw, 96px)/1 var(--mono); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
-  .digit { display: block; overflow: hidden; height: 1em; }
-  .digit i { display: block; font-style: normal; }
+  .u-num { display: flex; font: 700 clamp(34px, 11vw, 96px)/1.2 var(--mono); margin-block: -.1em; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+  .digit { display: block; overflow: hidden; height: 1.2em; }
+  .digit i { display: block; font-style: normal; line-height: 1.2em; }
   .digit.roll i { animation: roll .45s cubic-bezier(.2, .8, .2, 1); }
   @keyframes roll { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
   .unit.last .u-num { color: #fff; }
@@ -169,7 +169,6 @@
           <div class="unit"><span class="u-label">Min</span><span class="u-num" data-u="m">00</span></div>
           <div class="unit"><span class="u-label">Sec</span><span class="u-num" data-u="s">00</span></div>
         </div>
-        <p class="g-count">Avant l'ouverture de la porte</p>
         <p class="g-intro">Une porte, une pièce, un cercle. On écoute, on cherche, on se répond.</p>
       </div>
       <dl class="infos">
