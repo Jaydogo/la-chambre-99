@@ -88,7 +88,7 @@
   .g-left { display: flex; flex-direction: column; gap: 28px; }
   .g-lead p { margin: 0; }
   .g-date { font: 700 clamp(56px, 18vw, 112px)/.9 var(--sans); letter-spacing: -.035em; }
-  .g-count { margin-top: 10px !important; font: 12px/1 var(--mono); letter-spacing: .04em; color: rgba(255,255,255,.8); font-variant-numeric: tabular-nums; }
+  .g-count { margin: 0; font: 12px/1 var(--mono); letter-spacing: .04em; color: rgba(255,255,255,.8); font-variant-numeric: tabular-nums; }
   .g-intro { margin-top: 18px !important; max-width: 28ch; font: 300 19px/1.2 'Newsreader', serif; letter-spacing: -.01em; }
   .done { outline: none; }
   /* Petits écrans : on resserre pour que tout tienne dans la hauteur */
@@ -148,14 +148,13 @@
     <div class="g-mark" aria-hidden="true"><span>✳</span><span class="g-swap" id="g-scroll"><span class="g-scroll">Scroll</span><span class="g-title">Inscription*</span></span></div>
     <div class="g-left">
       <div class="g-lead">
-        <p class="g-date">13.01.27</p>
         <p class="g-count" id="g-count" aria-live="off">J−00 · 00:00:00</p>
         <p class="g-intro">Une porte, une pièce, un cercle. On écoute, on cherche, on se répond.</p>
       </div>
       <dl class="infos">
+        <div><dt>Date</dt><dd>13.01.27</dd></div>
         <div><dt>Heure</dt><dd>14 h</dd></div>
         <div><dt>Lieu</dt><dd>[Adresse]</dd></div>
-        <div><dt>Places</dt><dd>[Nb]</dd></div>
         <div><dt>Tarif</dt><dd>[Prix]</dd></div>
       </dl>
     </div>
