@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#F2F0EA">
 <title>La Chambre 99 — B · Tirage</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400;700&family=Archivo:wdth,wght@100,400;100,700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400;700&family=Archivo:wdth,wght@100..125,400..700&family=Pinyon+Script&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
 <style>
   :root { --paper: #F2F0EA; --ink: #141210; --muted: #77716A; --sans: 'Archivo', system-ui, sans-serif; }
   * { box-sizing: border-box; }
@@ -90,6 +90,11 @@
   .g-lead p { margin: 0; }
   .g-date { font: 700 clamp(56px, 18vw, 112px)/.9 var(--sans); letter-spacing: -.035em; }
   .g-big { font: 700 11.5vw/.9 var(--mono); letter-spacing: -.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* Les deux thèmes, comme sur le visuel : 99 en script, texte en capitales larges */
+  .themes { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 28px; }
+  .themes li { display: flex; align-items: center; gap: 10px; }
+  .t-num { font: 400 34px/1 'Pinyon Script', cursive; color: #fff; }
+  .themes li > span:last-child { font: 400 11.5px/1.15 var(--sans); font-stretch: 125%; text-transform: uppercase; letter-spacing: .02em; }
   .g-count { margin-top: 10px !important; font: 12px/1 var(--mono); letter-spacing: .04em; color: rgba(255,255,255,.8); font-variant-numeric: tabular-nums; }
   .g-intro { margin-top: 18px !important; max-width: 28ch; font: 300 19px/1.2 'Newsreader', serif; letter-spacing: -.01em; }
   .done { outline: none; }
@@ -98,6 +103,9 @@
     .g-field { padding: 7px 10px 6px; }
     .g-input { font-size: 16px; }
     .infos { gap: 10px 14px; }
+    .g-intro { display: none; }
+    .themes { margin-top: 12px; }
+    .t-num { font-size: 28px; }
     .g-left { gap: 18px; }
     .g-big { font-size: 10.5vw; }
     .g-intro { margin-top: 12px !important; font-size: 16px; }
@@ -153,6 +161,10 @@
       <div class="g-lead">
         <p class="g-big" id="g-count" aria-live="off">00j 00:00:00</p>
         <p class="g-count">Avant l'ouverture de la porte</p>
+        <ul class="themes">
+          <li><span class="t-num">99</span><span>Façons d'utiliser<br>l'espace</span></li>
+          <li><span class="t-num">99</span><span>Changements<br>d'énergie</span></li>
+        </ul>
         <p class="g-intro">Une porte, une pièce, un cercle. On écoute, on cherche, on se répond.</p>
       </div>
       <dl class="infos">
@@ -188,7 +200,15 @@
   <h3>Le freestyle comme langue</h3>
   <p>Improviser, ce n'est pas faire n'importe quoi. C'est choisir vite, avec ce qu'on a sous la main : un rythme, une respiration, une contrainte. Le workshop propose des exercices simples pour élargir ce vocabulaire.</p>
   <p>Débutants curieux et danseurs confirmés sont les bienvenus. Le nombre de places est limité pour garder un groupe où chacun passe au centre.</p>`;
-  document.getElementById('news').innerHTML = article.repeat(14);
+  // On répète l'article jusqu'à remplir toutes les colonnes, quelle que soit la taille de l'écran.
+  const news = document.getElementById('news');
+  const fill = () => {
+    news.innerHTML = article.repeat(6);
+    for (let n = 0; n < 80 && news.scrollWidth <= news.clientWidth + 1; n++) news.insertAdjacentHTML('beforeend', article);
+  };
+  fill();
+  let resizeTimer;
+  addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(fill, 200); });
 </script>
 <script src="signup.js"></script>
 <script>
