@@ -33,7 +33,7 @@
         slot.className = 'slot';
         const imgs = POSES.map((p) => {
           const img = document.createElement('img');
-          img.src = `assets/dancer-${p}.png`;
+          img.src = `../../assets/dancer-${p}.png`;
           img.alt = '';
           img.decoding = 'async';
           slot.appendChild(img);

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F2F0EA">
+<title>La Chambre 99 · Ta place</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400;600&family=Archivo:wdth,wght@100..125,400..700&family=Newsreader:ital,opsz,wght@1,6..72,300&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: #F2F0EA; --ink: #141210; --muted: #77716A; --line: #DDD7CD; --tile: #E8E4DC; --sans: 'Archivo', system-ui, sans-serif; --mono: 'Red Hat Mono', ui-monospace, monospace; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: var(--paper); }
+  body { margin: 0; min-height: 100dvh; color: var(--ink); font: 15px/1.4 var(--sans); display: grid; place-items: center;
+    padding: calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
+  main { width: min(100%, 460px); }
+  .logo { display: block; width: 240px; max-width: 100%; height: auto; }
+  .sub { display: flex; justify-content: space-between; width: 240px; max-width: 100%; margin: 4px 0 40px; font: 10px/1.5 var(--sans); text-transform: uppercase; letter-spacing: .04em; }
+  h1 { margin: 0 0 14px; font: italic 300 44px/1 'Newsreader', serif; letter-spacing: -.03em; }
+  .lead { margin: 0 0 24px; color: var(--ink); }
+  dl { margin: 0 0 24px; display: grid; gap: 4px; }
+  dl div { display: grid; grid-template-columns: 88px 1fr; gap: 12px; padding: 12px; background: #fff; }
+  dt { font: 10.5px/1.6 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  dd { margin: 0; }
+  dd a { color: inherit; text-decoration-color: #BDB5AA; }
+  .infos { margin: 0 0 24px; padding: 12px; background: var(--tile); white-space: pre-line; font-size: 14px; }
+  .btns { display: grid; gap: 6px; }
+  .btn { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 16px; border: 0; border-radius: 0; background: var(--ink); color: #fff;
+    font: 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; text-decoration: none; cursor: pointer; }
+  .btn--ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .btn--quiet { background: transparent; color: var(--muted); min-height: 40px; margin-top: 18px; text-decoration: underline; text-underline-offset: 3px; }
+  .note { margin: 6px 0 0; text-align: center; font: 11px/1.4 var(--mono); color: var(--muted); }
+  .foot { display: flex; justify-content: space-between; margin-top: 48px; font: 11px var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+  .foot a { color: inherit; text-decoration: none; }
+  .btn:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <a href="/"><img class="logo" src="/assets/logo-noir.png" alt="La Chambre 99" width="780" height="150"></a>
+  <div class="sub" aria-hidden="true"><span>Date<br>Heure</span><span style="text-align:right">13 01 27<br>14 h</span></div>
+
+  <div id="vue" aria-live="polite">
+    <h1 id="titre">…</h1>
+    <p class="lead" id="lead"></p>
+    <dl id="details"></dl>
+    <p class="infos" id="infos" hidden></p>
+    <div class="btns" id="btns"></div>
+  </div>
+
+  <div class="foot"><span>Workshop freestyle</span><a href="https://www.instagram.com/drickson99/" target="_blank" rel="noopener">@drickson99</a></div>
+</main>
+
+<script>
+const t = (location.pathname.match(/\/r\/([a-f0-9]{32})/) || [])[1] || new URLSearchParams(location.search).get('t') || '';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const API = '/api/place.php';
+
+const show = (d) => {
+  const conf = d.statut === 'confirmee';
+  const titres = { confirmee: `À bientôt, ${d.prenom}.`, recue: `Merci, ${d.prenom}.`, attente: `Liste d’attente.`, annulee: `Place annulée.`, refusee: `Merci, ${d.prenom}.` };
+  const leads = {
+    confirmee: 'Ta place au workshop est confirmée.',
+    recue: 'Ta demande est enregistrée. Drickson te confirme ta place très vite, par e-mail.',
+    attente: 'Le workshop est complet pour l’instant. Si une place se libère, tu reçois un e-mail.',
+    annulee: 'Ta place est annulée. Merci d’avoir prévenu.',
+    refusee: 'Pas de place pour cette session. On se croise à la prochaine.',
+  };
+  $('#titre').textContent = titres[d.statut] || '';
+  $('#lead').textContent = leads[d.statut] || '';
+  const maps = d.adresse ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(d.adresse) : '';
+  const rows = [['Date', esc(d.jour)], ['Heure', esc(d.horaires)]];
+  if (d.adresse) rows.push(['Lieu', `<a href="${maps}" target="_blank" rel="noopener">${esc(d.adresse)}</a>`]);
+  if (d.tarif) rows.push(['Tarif', esc(d.tarif) + (d.paye ? ' · réglé' : '')]);
+  $('#details').innerHTML = ['annulee', 'refusee'].includes(d.statut) ? '' : rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  $('#infos').hidden = !d.infos; $('#infos').textContent = d.infos || '';
+  let b = '';
+  if (d.paypal) b += `<a class="btn" href="${esc(d.paypal)}" target="_blank" rel="noopener">Régler ma place</a><p class="note">Paiement par PayPal · choisis « Entre proches »</p>`;
+  if (conf && maps) b += `<a class="btn ${d.paypal ? 'btn--ghost' : ''}" href="${maps}" target="_blank" rel="noopener">Itinéraire</a>`;
+  if (conf) b += `<a class="btn btn--ghost" href="${API}?t=${t}&ics=1">Ajouter à mon calendrier</a>`;
+  if (['confirmee', 'recue', 'attente'].includes(d.statut)) b += `<button class="btn btn--quiet" type="button" id="annuler">Je ne peux plus venir</button>`;
+  $('#btns').innerHTML = b;
+  const a = $('#annuler');
+  if (a) a.addEventListener('click', async () => {
+    if (!confirm('Annuler ta place ? Elle sera proposée à quelqu’un d’autre.')) return;
+    a.disabled = true;
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t, annuler: 1 }) }).then((x) => x.json()).catch(() => null);
+    if (r?.ok) show(r); else { a.disabled = false; alert('Impossible pour l’instant, réessaie.'); }
+  });
+};
+
+fetch(`${API}?t=${t}`, { cache: 'no-store' }).then((r) => r.json()).then((d) => {
+  if (!d.ok) throw 0;
+  show(d);
+}).catch(() => {
+  $('#titre').textContent = 'Lien introuvable.';
+  $('#lead').innerHTML = 'Vérifie le lien reçu par e-mail, ou écris à <a href="mailto:drickson@dake.studio">drickson@dake.studio</a>.';
+});
+</script>
+</body>
+</html>
