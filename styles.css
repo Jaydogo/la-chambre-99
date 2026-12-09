@@ -84,21 +84,10 @@ a:hover { color: var(--ink-strong); }
   width: auto;
   transform: translateX(-50%);
   opacity: 0;
-  animation: pose 1.5s linear infinite;
-  animation-delay: calc(var(--d, 0s) + var(--i, 0) * -0.5s);
+  /* fondu entrant rapide, sortant plus lent : les deux poses se superposent au changement */
+  transition: opacity .35s ease-out;
 }
-.slot img:nth-child(1) { --i: 0; }
-.slot img:nth-child(2) { --i: 1; }
-.slot img:nth-child(3) { --i: 2; }
-/* Chaque pose est visible un tiers du cycle, avec un fondu qui
-   chevauche la suivante : les deux se superposent pendant le changement. */
-@keyframes pose {
-  0%   { opacity: 0; }
-  6%   { opacity: 1; }
-  33%  { opacity: 1; }
-  45%  { opacity: 0; }
-  100% { opacity: 0; }
-}
+.slot img.on { opacity: 1; transition-duration: .12s; }
 
 .content {
   padding: 40px 24px 64px;
@@ -248,7 +237,6 @@ a:hover { color: var(--ink-strong); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .frieze-track, .slot img { animation: none; }
-  .slot img:first-child { opacity: 1; }
+  .frieze-track { animation: none; }
   .knock { transition: none; }
 }

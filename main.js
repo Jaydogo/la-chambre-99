@@ -10,30 +10,50 @@
     if (p && p.catch) p.catch(() => {});
   }
 
-  // Frise : deux fois la même suite de cases pour une boucle sans à-coup.
+  // Frise : la file défile (CSS) et chaque case change de pose au hasard,
+  // à son propre rythme. Deux fois la même suite de cases pour une boucle sans à-coup.
   const frieze = document.querySelector('.frieze');
   if (frieze) {
-    const poses = ['a', 'b', 'c'];
+    const POSES = ['a', 'b', 'c'];
+    const SLOTS = 12;
+    const rand = (min, max) => min + Math.random() * (max - min);
     const track = document.createElement('div');
     track.className = 'frieze-track';
-    const SLOTS = 12;
+    const slots = [];
     for (let copy = 0; copy < 2; copy++) {
       for (let s = 0; s < SLOTS; s++) {
         const slot = document.createElement('div');
         slot.className = 'slot';
-        // décalage propre à chaque case pour que les poses ne changent pas toutes ensemble
-        slot.style.setProperty('--d', `${-((s * 0.37) % 1.5).toFixed(2)}s`);
-        for (let k = 0; k < 3; k++) {
+        const imgs = POSES.map((p) => {
           const img = document.createElement('img');
-          img.src = `assets/dancer-${poses[(s + k) % 3]}.png`;
+          img.src = `assets/dancer-${p}.png`;
           img.alt = '';
           img.decoding = 'async';
           slot.appendChild(img);
-        }
+          return img;
+        });
+        const current = Math.floor(Math.random() * POSES.length);
+        imgs[current].classList.add('on');
+        slots.push({ imgs, current, next: performance.now() + rand(200, 1400) });
         track.appendChild(slot);
       }
     }
     frieze.appendChild(track);
+
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setInterval(() => {
+      if (still.matches || document.hidden) return;
+      const now = performance.now();
+      for (const s of slots) {
+        if (now < s.next) continue;
+        let pick = Math.floor(Math.random() * (POSES.length - 1));
+        if (pick >= s.current) pick += 1; // toujours une pose différente
+        s.imgs[s.current].classList.remove('on');
+        s.imgs[pick].classList.add('on');
+        s.current = pick;
+        s.next = now + rand(250, 1300);
+      }
+    }, 60);
   }
 
   const form = document.getElementById('form');
