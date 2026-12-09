@@ -43,7 +43,7 @@
   /* Formulaire : verre dépoli, même recette que le panneau de réservation Daké */
   .glass {
     --g-ink: #1A1412; --g-muted: #7A716B; --ease: cubic-bezier(.2, .8, .2, 1);
-    position: relative; border-radius: 28px; overflow: hidden;
+    position: relative; border-radius: 0; overflow: hidden;
     background: rgba(255,255,255,.66);
     -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6);
     border: 1px solid rgba(255,255,255,.55);
@@ -55,9 +55,9 @@
   .g-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .g-title { margin: 0; font: 300 30px/1 'Newsreader', serif; letter-spacing: -.035em; }
   .g-title em { font-style: italic; }
-  .g-knock { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.5); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); font-size: 15px; }
+  .g-knock { flex: none; width: 40px; height: 40px; border-radius: 0; display: grid; place-items: center; background: rgba(255,255,255,.5); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); font-size: 15px; }
   .g-progress { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 16px; }
-  .g-progress span { height: 2px; border-radius: 2px; background: rgba(26,20,18,.12); position: relative; overflow: hidden; }
+  .g-progress span { height: 2px; border-radius: 0; background: rgba(26,20,18,.12); position: relative; overflow: hidden; }
   .g-progress span::after { content: ""; position: absolute; inset: 0; background: var(--g-ink); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease); }
   .g-progress span.is-on::after { transform: scaleX(1); }
   .g-step { display: flex; justify-content: space-between; margin-top: 10px; padding-bottom: 6px; font-size: 12px; color: var(--g-muted); }
@@ -69,20 +69,20 @@
   .g-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .g-input {
     width: 100%; min-width: 0; font: 16px var(--sans); color: var(--g-ink);
-    padding: 13px 15px; border: 0; border-radius: 14px;
+    padding: 13px 15px; border: 0; border-radius: 0;
     background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7);
     transition: box-shadow .25s var(--ease), background-color .25s;
   }
   .g-input:focus { outline: none; background: rgba(255,255,255,.9); box-shadow: inset 0 0 0 1.5px var(--g-ink); }
   .g-input[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px #A23B26; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(255,255,255,.45); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); font: 14px var(--sans); color: var(--g-ink); cursor: pointer; transition: background-color .25s, color .25s; }
+  .chip { min-height: 38px; padding: 0 14px; border: 0; border-radius: 0; background: rgba(255,255,255,.45); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); font: 14px var(--sans); color: var(--g-ink); cursor: pointer; transition: background-color .25s, color .25s; }
   .chip:hover { background: rgba(255,255,255,.75); }
   .chip[aria-pressed="true"] { background: var(--g-ink); color: #F6F1EC; box-shadow: none; }
   .err { margin: 0 0 12px; color: #A23B26; font-size: 13px; }
 
-  .g-foot { margin: 6px -12px 10px; border-radius: 22px; padding: 12px; background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
-  .send { width: 100%; min-height: 52px; border: 0; border-radius: 999px; background: var(--g-ink); color: #F6F1EC; font: 500 15px var(--sans); display: flex; justify-content: center; gap: 10px; align-items: center; cursor: pointer; transition: transform .3s var(--ease); }
+  .g-foot { margin: 6px -12px 10px; border-radius: 0; padding: 12px; background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
+  .send { width: 100%; min-height: 52px; border: 0; border-radius: 0; background: var(--g-ink); color: #F6F1EC; font: 500 15px var(--sans); display: flex; justify-content: center; gap: 10px; align-items: center; cursor: pointer; transition: transform .3s var(--ease); }
   .send:active { transform: scale(.98); }
   .glass.shake { animation: shake .4s; }
   @keyframes shake { 25% { translate: -6px 0; } 50% { translate: 6px 0; } 75% { translate: -3px 0; } }
@@ -90,10 +90,10 @@
   .done { outline: none; padding: 26px 22px 12px; }
   .done .big { margin: 0 0 10px; font: italic 300 64px/1 'Newsreader', serif; letter-spacing: -.03em; }
   .done p { margin: 0 0 4px; font-size: 15px; }
-  .recap { display: grid; grid-template-columns: 6em 1fr; gap: 8px 12px; margin: 18px 0 12px; padding: 16px; border-radius: 18px; background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); font-size: 14px; }
+  .recap { display: grid; grid-template-columns: 6em 1fr; gap: 8px 12px; margin: 18px 0 12px; padding: 16px; border-radius: 0; background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); font-size: 14px; }
   .recap dt { color: var(--g-muted); }
   .recap dd { margin: 0; }
-  .done button { min-height: 44px; padding: 0 18px; margin-bottom: 10px; border-radius: 999px; border: 1px solid var(--g-ink); background: transparent; font: 14px var(--sans); color: var(--g-ink); cursor: pointer; }
+  .done button { min-height: 44px; padding: 0 18px; margin-bottom: 10px; border-radius: 0; border: 1px solid var(--g-ink); background: transparent; font: 14px var(--sans); color: var(--g-ink); cursor: pointer; }
   .foot { margin-top: 96px; }
 
   @media (min-width: 900px) {
