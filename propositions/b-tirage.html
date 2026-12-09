@@ -59,7 +59,11 @@
   }
   .g-mark { display: flex; justify-content: space-between; align-items: center; font-size: 26px; line-height: 1; font-weight: 300; }
   .g-scroll { font: 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: rgba(255,255,255,.8); transition: opacity .4s ease; }
-  .g-scroll.gone { opacity: 0; }
+  .g-swap { display: grid; justify-items: end; }
+  .g-swap > span { grid-area: 1 / 1; transition: opacity .4s ease; }
+  .g-title { font: 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: #fff; opacity: 0; }
+  .g-swap.gone .g-scroll { opacity: 0; }
+  .g-swap.gone .g-title { opacity: 1; }
   /* Champs en tuiles de verre, sans traits : le libellé est dans la tuile */
   form { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
   form > :not(.half) { grid-column: 1 / -1; }
@@ -130,7 +134,7 @@
 
 <main class="volet col" aria-label="Inscription">
   <div class="glass">
-    <div class="g-mark" aria-hidden="true"><span>✳</span><span class="g-scroll" id="g-scroll">Scroll</span></div>
+    <div class="g-mark" aria-hidden="true"><span>✳</span><span class="g-swap" id="g-scroll"><span class="g-scroll">Scroll</span><span class="g-title">Inscription*</span></span></div>
     <dl class="infos">
       <div><dt>Date</dt><dd>13 janvier 2027</dd></div>
       <div><dt>Heure</dt><dd>14 h</dd></div>
