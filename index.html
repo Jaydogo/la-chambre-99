@@ -47,6 +47,11 @@
   .photo { position: relative; aspect-ratio: 4 / 5; background: #2A221D; overflow: hidden; }
   .photo video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .photo img { position: absolute; left: 20%; width: 60%; top: 50%; transform: translateY(-50%); }
+  /* Arrivée : le marron, puis la vidéo en fondu, puis le logo en fondu */
+  .photo video { opacity: 0; transition: opacity 1.4s cubic-bezier(.4,0,.2,1); }
+  .photo img { opacity: 0; transition: opacity 1.2s cubic-bezier(.4,0,.2,1) .9s; }
+  .photo.on video, .photo.on img { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .photo video, .photo img { transition-duration: .01s; transition-delay: 0s; } }
 
   /* le haut du volet dépasse sur le premier écran ; une fois calé, 12 px d'air en haut et en bas comme sur les côtés */
   .volet { position: relative; z-index: 1; margin-top: -72px; padding-block: 12px; }
@@ -192,9 +197,22 @@
 <section class="plate col">
   <div class="row top"><b data-info="date">13.01.27</b><b>Drickson</b></div>
   <div class="photo">
-    <video src="assets/hero.mp4" poster="assets/poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Un danseur freestyle face à un ventilateur"></video>
+    <video src="assets/hero.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Un danseur freestyle face à un ventilateur"></video>
     <img src="assets/logo.png" alt="La Chambre 99">
   </div>
+  <script>
+    // Fondu d'arrivée : rien ne s'affiche tant que la vidéo ne tourne pas vraiment (pas de saut d'image).
+    // Si elle ne peut pas démarrer (mode économie d'énergie…), l'affiche prend sa place après un court délai.
+    (() => {
+      const box = document.currentScript.previousElementSibling, v = box.querySelector('video');
+      let fait = false;
+      // le marron reste au moins un instant à l'écran, même si la vidéo est déjà en cache
+      const go = () => { if (fait) return; fait = true; void box.offsetWidth; setTimeout(() => box.classList.add('on'), Math.max(150, 450 - performance.now())); };
+      v.addEventListener('playing', go, { once: true });
+      v.addEventListener('timeupdate', () => { if (v.currentTime > 0) go(); });
+      setTimeout(() => { if (!fait) { v.poster = 'assets/poster.jpg'; go(); } }, 2500);
+    })();
+  </script>
   <div class="row bot"><b>Freestyle</b><b>Workshop</b></div>
 </section>
 
