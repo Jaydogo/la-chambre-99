@@ -11,12 +11,13 @@
 
 * { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+/* Fond sombre (couleur de la vidéo) : visible tout en haut, sous la barre d'état. */
+html { -webkit-text-size-adjust: 100%; background: #2A221D; }
 
 body {
   margin: 0;
   color: var(--ink);
-  background: var(--paper) url(assets/paper.jpg) repeat 0 0 / 800px auto;
+  background: #2A221D;
   font-family: var(--wide);
   font-stretch: 125%;
 }
@@ -26,15 +27,38 @@ a:hover { color: var(--ink-strong); }
 
 /* ---------- Mobile first ---------- */
 
-.page { display: flex; flex-direction: column; }
+.page { position: relative; }
 
-.hero { position: relative; background: var(--brown); }
+/* Vidéo fixe en plein écran, du haut de l'écran jusqu'en bas. */
+.hero {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100lvh;
+  background: #2A221D;
+  z-index: 0;
+}
 
 .hero-video {
   display: block;
   width: 100%;
-  aspect-ratio: 2 / 3;
+  height: 100%;
   object-fit: cover;
+}
+
+/* Le volet papier : il commence en bas de l'écran (on aperçoit
+   Freestyle / Workshop) et passe par-dessus la vidéo au défilement. */
+.sheet {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(100vh - 64px);
+  margin-top: calc(100svh - 64px);
+  min-height: 100svh;
+  background: var(--paper) url(assets/paper.jpg) repeat 0 0 / 800px auto;
+  box-shadow: 0 -16px 40px rgb(0 0 0 / 28%);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .hero-logo {
@@ -211,29 +235,31 @@ a:hover { color: var(--ink-strong); }
   .page {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
   }
   .hero {
     grid-column: 1;
-    grid-row: 1 / span 3;
     position: sticky;
     top: 0;
+    right: auto;
     align-self: start;
     height: 100vh;
     height: 100svh;
   }
-  .hero-video { height: 100%; aspect-ratio: auto; }
   .hero-logo { padding: 0 12%; }
 
-  .tags {
+  .sheet {
     grid-column: 2;
+    margin-top: 0;
+    box-shadow: none;
+  }
+  .tags {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 40px clamp(24px, 5vw, 88px) 0;
     color: var(--muted);
   }
-  .frieze { grid-column: 2; margin-top: 48px; }
-  .content { grid-column: 2; padding: 56px clamp(24px, 5vw, 88px) 64px; gap: 88px; }
+  .frieze { margin-top: 48px; }
+  .content { padding: 56px clamp(24px, 5vw, 88px) 64px; gap: 88px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
