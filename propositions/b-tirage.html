@@ -90,6 +90,16 @@
   .g-lead p { margin: 0; }
   .g-date { font: 700 clamp(56px, 18vw, 112px)/.9 var(--sans); letter-spacing: -.035em; }
   .g-big { font: 700 11.5vw/.9 var(--mono); letter-spacing: -.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* Compteur : quatre tuiles de verre, chiffres qui roulent à chaque changement */
+  .clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .unit { display: grid; gap: 6px; padding: 10px 10px 8px; background: rgba(255,255,255,.12); }
+  .u-label { font: 10px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: rgba(255,255,255,.72); }
+  .u-num { display: flex; font: 700 clamp(34px, 11vw, 96px)/1.2 var(--mono); margin-block: -.1em; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+  .digit { display: block; overflow: hidden; height: 1.2em; }
+  .digit i { display: block; font-style: normal; line-height: 1.2em; }
+  .digit.roll i { animation: roll .45s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes roll { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+  .unit.last .u-num { color: #fff; }
   /* Les deux thèmes, comme sur le visuel : 99 en script, texte en capitales larges */
   .themes { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 28px; }
   .themes li { display: flex; align-items: center; gap: 10px; }
@@ -107,7 +117,7 @@
     .themes { margin-top: 12px; }
     .t-num { font-size: 28px; }
     .g-left { gap: 18px; }
-    .g-big { font-size: 10.5vw; }
+    .u-num { font-size: 10vw; }
     .g-intro { margin-top: 12px !important; font-size: 16px; }
     .send { min-height: 42px; margin-top: 8px; }
   }
@@ -131,7 +141,8 @@
     .g-mark { grid-column: 1 / -1; font-size: 30px; }
     .g-left { grid-column: 1; grid-row: 2; align-self: end; max-width: 560px; gap: 40px; }
     .infos { gap: 24px 32px; }
-    .g-big { font-size: clamp(72px, 7.5vw, 128px); }
+    .u-num { font-size: clamp(56px, 5.5vw, 96px); }
+    .unit { padding: 14px 14px 12px; }
     .g-intro { font-size: 24px; }
     .infos dd { font-size: 18px; }
     form, .done { grid-column: 2; grid-row: 2; align-self: end; }
@@ -159,8 +170,12 @@
     <div class="g-mark" aria-hidden="true"><svg class="star" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/></svg><span class="g-swap" id="g-scroll"><span class="g-scroll">Scroll</span><span class="g-title">Inscription</span></span></div>
     <div class="g-left">
       <div class="g-lead">
-        <p class="g-big" id="g-count" aria-live="off">00j 00:00:00</p>
-        <p class="g-count">Avant l'ouverture de la porte</p>
+        <div class="clock" id="clock" role="timer" aria-label="Temps avant l'ouverture">
+          <div class="unit"><span class="u-label">Jours</span><span class="u-num" data-u="d">00</span></div>
+          <div class="unit"><span class="u-label">Heures</span><span class="u-num" data-u="h">00</span></div>
+          <div class="unit"><span class="u-label">Min</span><span class="u-num" data-u="m">00</span></div>
+          <div class="unit"><span class="u-label">Sec</span><span class="u-num" data-u="s">00</span></div>
+        </div>
         <ul class="themes">
           <li><span class="t-num">99</span><span>Façons d'utiliser<br>l'espace</span></li>
           <li><span class="t-num">99</span><span>Changements<br>d'énergie</span></li>
@@ -212,16 +227,30 @@
 </script>
 <script src="signup.js"></script>
 <script>
-  // Compte à rebours jusqu'au 13 janvier 2027, 14 h (heure de Paris).
+  // Compteur en tuiles : chaque chiffre qui change roule vers le haut.
   const target = Date.parse('2027-01-13T14:00:00+01:00');
-  const out = document.getElementById('g-count');
-  const pad = (n) => String(n).padStart(2, '0');
+  const nums = {};
+  document.querySelectorAll('.u-num').forEach((el) => {
+    el.textContent = '';
+    const digits = [0, 1].map(() => { const d = document.createElement('span'); d.className = 'digit'; d.innerHTML = '<i>0</i>'; el.appendChild(d); return d; });
+    nums[el.dataset.u] = digits;
+  });
+  const set = (u, value) => {
+    const str = String(value).padStart(2, '0').slice(-2);
+    nums[u].forEach((d, i) => {
+      const i_ = d.firstChild;
+      if (i_.textContent === str[i]) return;
+      i_.textContent = str[i];
+      d.classList.remove('roll'); void d.offsetWidth; d.classList.add('roll');
+    });
+  };
   const tick = () => {
     const left = Math.max(0, Math.floor((target - Date.now()) / 1000));
-    if (!left) { out.textContent = "Aujourd'hui"; return; }
-    const d = Math.floor(left / 86400), h = Math.floor(left / 3600) % 24, m = Math.floor(left / 60) % 60, sec = left % 60;
-    out.textContent = `${pad(d)}j ${pad(h)}:${pad(m)}:${pad(sec)}`;
-    setTimeout(tick, 1000 - (Date.now() % 1000));
+    set('d', Math.min(99, Math.floor(left / 86400)));
+    set('h', Math.floor(left / 3600) % 24);
+    set('m', Math.floor(left / 60) % 60);
+    set('s', left % 60);
+    if (left) setTimeout(tick, 1000 - (Date.now() % 1000));
   };
   tick();
 
