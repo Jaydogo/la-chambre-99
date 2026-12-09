@@ -33,11 +33,11 @@
   /* Fond : un vrai scan de papier mat (le même que la page À propos du site Daké), multiplié sur la couleur papier,
      avec une lumière douce, plus claire en haut à gauche. Fixe, sous le texte de journal. */
   body::before, body::after { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; }
-  body::before { background: url(assets/papier.jpg) center / cover; mix-blend-mode: multiply; opacity: .9; }
+  body::before { background: url(assets/papier.jpg) center / cover; mix-blend-mode: multiply; opacity: .4; }
   body::after { mix-blend-mode: soft-light;
-    background: radial-gradient(ellipse 80% 60% at 25% 18%, rgba(255,255,255,.22), rgba(255,255,255,0) 70%),
-                radial-gradient(ellipse 90% 70% at 85% 95%, rgba(0,0,0,.18), rgba(0,0,0,0) 70%); }
-  @media (prefers-color-scheme: dark) { body::before { mix-blend-mode: soft-light; opacity: .35; } }
+    background: radial-gradient(ellipse 80% 60% at 25% 18%, rgba(255,255,255,.14), rgba(255,255,255,0) 70%),
+                radial-gradient(ellipse 90% 70% at 85% 95%, rgba(0,0,0,.08), rgba(0,0,0,0) 70%); }
+  @media (prefers-color-scheme: dark) { body::before { mix-blend-mode: soft-light; opacity: .18; } }
 
   /* Fond : colonnes de journal à peine visibles */
   .news {
