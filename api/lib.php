@@ -83,7 +83,7 @@ function c99_jour($fmt = 'long') {
   return ucfirst($jours[date('w', $t)]) . ' ' . date('j', $t) . ' ' . $mois[date('n', $t)] . ' ' . date('Y', $t);
 }
 function c99_horaires($r) {
-  $h = fn($s) => preg_match('/^0?(\d+):(\d\d)$/', $s, $m) ? $m[1] . ' h' . ($m[2] === '00' ? '' : ' ' . $m[2]) : $s;
+  $h = fn($s) => preg_match('/^(\d{1,2}):(\d\d)$/', trim($s), $m) ? str_pad($m[1], 2, '0', STR_PAD_LEFT) . ':' . $m[2] : $s;
   return $h(date('H:i', strtotime(C99_EVENT_DEBUT))) . ($r['fin'] ? ' – ' . $h($r['fin']) : '');
 }
 
