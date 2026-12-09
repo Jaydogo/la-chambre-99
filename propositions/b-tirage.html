@@ -88,7 +88,8 @@
   .g-left { display: flex; flex-direction: column; gap: 28px; }
   .g-lead p { margin: 0; }
   .g-date { font: 700 clamp(56px, 18vw, 112px)/.9 var(--sans); letter-spacing: -.035em; }
-  .g-count { margin: 0; font: 12px/1 var(--mono); letter-spacing: .04em; color: rgba(255,255,255,.8); font-variant-numeric: tabular-nums; }
+  .g-big { font: 700 11.5vw/.9 var(--sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .g-count { margin-top: 10px !important; font: 12px/1 var(--mono); letter-spacing: .04em; color: rgba(255,255,255,.8); font-variant-numeric: tabular-nums; }
   .g-intro { margin-top: 18px !important; max-width: 28ch; font: 300 19px/1.2 'Newsreader', serif; letter-spacing: -.01em; }
   .done { outline: none; }
   /* Petits écrans : on resserre pour que tout tienne dans la hauteur */
@@ -97,7 +98,7 @@
     .g-input { font-size: 16px; }
     .infos { gap: 10px 14px; }
     .g-left { gap: 18px; }
-    .g-date { font-size: 52px; }
+    .g-big { font-size: 10.5vw; }
     .g-intro { margin-top: 12px !important; font-size: 16px; }
     .send { min-height: 42px; margin-top: 8px; }
   }
@@ -120,7 +121,7 @@
     .g-mark { grid-column: 1 / -1; font-size: 30px; }
     .g-left { grid-column: 1; grid-row: 2; align-self: end; max-width: 560px; gap: 40px; }
     .infos { gap: 24px 32px; }
-    .g-date { font-size: clamp(96px, 11vw, 168px); }
+    .g-big { font-size: clamp(72px, 7.5vw, 128px); }
     .g-intro { font-size: 24px; }
     .infos dd { font-size: 18px; }
     form, .done { grid-column: 2; grid-row: 2; align-self: end; }
@@ -148,7 +149,8 @@
     <div class="g-mark" aria-hidden="true"><svg class="star" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/></svg><span class="g-swap" id="g-scroll"><span class="g-scroll">Scroll</span><span class="g-title">Inscription</span></span></div>
     <div class="g-left">
       <div class="g-lead">
-        <p class="g-count" id="g-count" aria-live="off">J−00 · 00:00:00</p>
+        <p class="g-big" id="g-count" aria-live="off">00j 00:00:00</p>
+        <p class="g-count">Avant l'ouverture de la porte</p>
         <p class="g-intro">Une porte, une pièce, un cercle. On écoute, on cherche, on se répond.</p>
       </div>
       <dl class="infos">
@@ -194,9 +196,9 @@
   const pad = (n) => String(n).padStart(2, '0');
   const tick = () => {
     const left = Math.max(0, Math.floor((target - Date.now()) / 1000));
-    if (!left) { out.textContent = "C'est aujourd'hui · 14 h"; return; }
+    if (!left) { out.textContent = "Aujourd'hui"; return; }
     const d = Math.floor(left / 86400), h = Math.floor(left / 3600) % 24, m = Math.floor(left / 60) % 60, sec = left % 60;
-    out.textContent = `J−${pad(d)} · ${pad(h)}:${pad(m)}:${pad(sec)}`;
+    out.textContent = `${pad(d)}j ${pad(h)}:${pad(m)}:${pad(sec)}`;
     setTimeout(tick, 1000 - (Date.now() % 1000));
   };
   tick();
