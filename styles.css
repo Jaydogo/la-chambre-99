@@ -82,12 +82,22 @@ a:hover { color: var(--ink-strong); }
   left: 50%;
   height: 100%;
   width: auto;
-  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  /* Fondu « morphique » : la pose qui part se floute et s'étire, celle qui arrive
+     se resserre et se net, les deux se superposent pendant le passage. */
   opacity: 0;
-  /* fondu entrant rapide, sortant plus lent : les deux poses se superposent au changement */
-  transition: opacity .35s ease-out;
+  filter: blur(6px);
+  transform: translateX(-50%) scale(1.08, 0.94);
+  transition:
+    opacity .55s ease,
+    filter .55s ease,
+    transform .55s cubic-bezier(.2, .8, .2, 1);
 }
-.slot img.on { opacity: 1; transition-duration: .12s; }
+.slot img.on {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateX(-50%) scale(1, 1);
+}
 
 .content {
   padding: 40px 24px 64px;

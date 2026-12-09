@@ -17,6 +17,13 @@
     const POSES = ['a', 'b', 'c'];
     const SLOTS = 12;
     const rand = (min, max) => min + Math.random() * (max - min);
+    const shuffle = (arr) => {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    };
     const track = document.createElement('div');
     track.className = 'frieze-track';
     const slots = [];
@@ -34,7 +41,7 @@
         });
         const current = Math.floor(Math.random() * POSES.length);
         imgs[current].classList.add('on');
-        slots.push({ imgs, current, next: performance.now() + rand(200, 1400) });
+        slots.push({ imgs, current, bag: [], next: performance.now() + rand(300, 1600) });
         track.appendChild(slot);
       }
     }
@@ -46,12 +53,17 @@
       const now = performance.now();
       for (const s of slots) {
         if (now < s.next) continue;
-        let pick = Math.floor(Math.random() * (POSES.length - 1));
-        if (pick >= s.current) pick += 1; // toujours une pose différente
+        // Tirage sans remise : les 3 poses passent dans un ordre aléatoire
+        // avant qu'une revienne, et jamais deux fois la même d'affilée.
+        if (!s.bag.length) {
+          s.bag = shuffle(POSES.map((_, i) => i));
+          if (s.bag[s.bag.length - 1] === s.current) s.bag.reverse();
+        }
+        const pick = s.bag.pop();
         s.imgs[s.current].classList.remove('on');
         s.imgs[pick].classList.add('on');
         s.current = pick;
-        s.next = now + rand(250, 1300);
+        s.next = now + rand(600, 1500);
       }
     }, 60);
   }
