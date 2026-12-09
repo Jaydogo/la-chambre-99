@@ -22,7 +22,11 @@
      Pas d'aimant pendant la saisie, pour ne pas sauter quand le clavier s'ouvre. */
   html { background: var(--paper); scroll-snap-type: y mandatory; scroll-behavior: smooth; }
   html:has(.g-input:focus) { scroll-snap-type: none; }
-  .plate { scroll-snap-align: start; }
+  /* souris ou trackpad : défilement libre. L'aimant obligatoire ramène au formulaire dès qu'on remonte un peu. */
+  @media (hover: hover) and (pointer: fine) { html { scroll-snap-type: none; } }
+  /* le point d'aimant du haut est un repère fixe : la photo, collée (sticky), déplacerait son propre point
+     et ramènerait toujours vers le formulaire quand on remonte */
+  .snap0 { position: absolute; top: 0; left: 0; width: 1px; height: 100vh; scroll-snap-align: start; pointer-events: none; }
   .volet { scroll-snap-align: start; } /* calé sur le haut : ne bouge pas quand la barre de Safari se replie */
   body { margin: 0; color: var(--ink); font: 13px/1.3 var(--sans); }
 
@@ -223,6 +227,7 @@
 <body>
 <div class="news" aria-hidden="true" id="news"></div>
 
+<i class="snap0" aria-hidden="true"></i>
 <section class="plate col">
   <div class="row top"><b data-info="date">13.01.27</b><b>Drickson</b></div>
   <div class="photo">
