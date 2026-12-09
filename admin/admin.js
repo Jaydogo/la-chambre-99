@@ -252,7 +252,7 @@ const askConfirm = (i) => {
 const F = $('#reg-form');
 const fillReglages = () => {
   const r = data.reglages;
-  for (const k of ['places', 'adresse', 'fin', 'tarif', 'infos', 'paypal']) F.elements[k].value = r[k] ?? '';
+  for (const k of ['places', 'adresse', 'debut', 'fin', 'tarif', 'infos', 'paypal']) F.elements[k].value = r[k] ?? '';
   F.elements.montant.value = r.montant || '';
   F.elements.ouvert.checked = !!r.ouvert;
   F.elements.notif.checked = !!r.notif;
@@ -268,12 +268,12 @@ document.addEventListener('click', async (e) => {
   const a = b.dataset.a;
   if (a === 'rafraichir') { b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); await start(); toast('À jour'); return; }
   if (a === 'reg-save') {
-    const v = Object.fromEntries(['places', 'adresse', 'fin', 'tarif', 'infos', 'paypal', 'montant'].map((k) => [k, F.elements[k].value]));
+    const v = Object.fromEntries(['places', 'adresse', 'debut', 'fin', 'tarif', 'infos', 'paypal', 'montant'].map((k) => [k, F.elements[k].value]));
     v.ouvert = F.elements.ouvert.checked; v.notif = F.elements.notif.checked;
     b.disabled = true;
     const r = await api('reglages', { reglages: v }).catch(() => null);
     b.disabled = false;
-    if (!r?.ok) { toast(r?.erreur === 'paypal' ? 'Lien PayPal invalide (ex. paypal.me/drickson).' : r?.erreur === 'fin' ? 'Heure de fin au format 17:00.' : 'Impossible d’enregistrer.', true); return; }
+    if (!r?.ok) { toast(r?.erreur === 'paypal' ? 'Lien PayPal invalide (ex. paypal.me/drickson).' : r?.erreur === 'debut' ? 'Heure de début au format 14:00.' : r?.erreur === 'fin' ? 'Heure de fin au format 17:00.' : 'Impossible d’enregistrer.', true); return; }
     data = r; render(); fillReglages(); toast('Réglages enregistrés');
     return;
   }

@@ -14,6 +14,8 @@ $etat = function ($list) use ($r) {
     'complet' => $prises >= (int)$r['places'],
     'adresse' => $r['adresse'],
     'tarif' => $r['tarif'],
+    'debut' => date('H:i', c99_debut_ts($r)),
+    'debut_iso' => date('c', c99_debut_ts($r)),
   ];
 };
 

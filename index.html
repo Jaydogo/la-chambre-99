@@ -216,7 +216,7 @@
       </div>
       <dl class="infos">
         <div><dt>Date</dt><dd>13.01.27</dd></div>
-        <div><dt>Heure</dt><dd>14:00</dd></div>
+        <div><dt>Heure</dt><dd data-info="debut">14:00</dd></div>
         <div><dt>Lieu</dt><dd data-info="adresse">Envoyé à la confirmation</dd></div>
         <div><dt>Tarif</dt><dd data-info="tarif">À venir</dd></div>
       </dl>
@@ -232,7 +232,7 @@
     </form>
     <div class="done" id="done" hidden tabindex="-1">
       <p class="big">À bientôt.</p>
-      <p>13.01.27 — 14:00</p>
+      <p>13.01.27 — <span data-info="debut">14:00</span></p>
       <p data-done-msg>Ta demande est enregistrée.</p>
       <p data-done-sub>Tu reçois un e-mail de confirmation.</p>
       <button type="button">Inscrire quelqu'un d'autre</button>
@@ -261,10 +261,12 @@
   let lastW = innerWidth;
   addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(resizeTimer); resizeTimer = setTimeout(fill, 200); });
 </script>
-<script src="inscription.js?v=1"></script>
+<script src="inscription.js?v=2"></script>
 <script>
   // Compteur en tuiles : chaque chiffre qui change roule vers le haut.
-  const target = Date.parse('2027-01-13T14:00:00+01:00');
+  // l'heure de début réglée dans /admin arrive par inscription.js (événement c99-debut)
+  let target = Date.parse('2027-01-13T14:00:00+01:00');
+  addEventListener('c99-debut', (e) => { const t = Date.parse(e.detail); if (t) target = t; });
   const nums = {};
   document.querySelectorAll('.u-num').forEach((el) => {
     el.textContent = '';

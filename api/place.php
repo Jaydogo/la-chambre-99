@@ -13,7 +13,7 @@ $i = $find(c99_list());
 if (!$i) c99_reply(404, ['ok' => false]);
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['ics'])) {
-  $deb = strtotime(C99_EVENT_DEBUT);
+  $deb = c99_debut_ts($r);
   $fin = $r['fin'] ? strtotime(date('Y-m-d', $deb) . ' ' . $r['fin']) : $deb + 3 * 3600;
   $z = fn($ts) => gmdate('Ymd\THis\Z', $ts);
   $esc = fn($s) => preg_replace('/([,;\\\\])/', '\\\\$1', str_replace("\n", '\n', $s));

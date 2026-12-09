@@ -169,6 +169,7 @@ const etat = async () => {
   const e = await fetch(form.dataset.endpoint, { cache: 'no-store' }).then((r) => r.json()).catch(() => null);
   if (!e) return;
   document.querySelectorAll('[data-info]').forEach((el) => { const v = e[el.dataset.info]; if (v) el.textContent = v; });
+  if (e.debut_iso) dispatchEvent(new CustomEvent('c99-debut', { detail: e.debut_iso }));
   const send = form.querySelector('.send');
   let line = form.querySelector('.places');
   if (!line) { line = document.createElement('p'); line.className = 'places'; send.insertAdjacentElement('afterend', line); }

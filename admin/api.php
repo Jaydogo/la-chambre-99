@@ -84,7 +84,8 @@ if ($action === 'reglages') {
   $r['places'] = max(1, min(500, (int)($n['places'] ?? $r['places'])));
   $r['ouvert'] = (bool)($n['ouvert'] ?? $r['ouvert']);
   $r['notif'] = (bool)($n['notif'] ?? $r['notif']);
-  foreach (['adresse' => 200, 'tarif' => 40, 'fin' => 5, 'infos' => 1000] as $k => $max) if (isset($n[$k])) $r[$k] = trim(mb_substr((string)$n[$k], 0, $max));
+  foreach (['adresse' => 200, 'tarif' => 40, 'debut' => 5, 'fin' => 5, 'infos' => 1000] as $k => $max) if (isset($n[$k])) $r[$k] = trim(mb_substr((string)$n[$k], 0, $max));
+  if ($r['debut'] === '' || !preg_match('/^\d{1,2}:\d{2}$/', $r['debut'])) c99_reply(400, ['ok' => false, 'erreur' => 'debut']);
   if ($r['fin'] !== '' && !preg_match('/^\d{1,2}:\d{2}$/', $r['fin'])) c99_reply(400, ['ok' => false, 'erreur' => 'fin']);
   $r['montant'] = max(0, round((float)str_replace(',', '.', (string)($n['montant'] ?? $r['montant'])), 2));
   if (isset($n['paypal'])) {

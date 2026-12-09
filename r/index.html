@@ -49,7 +49,7 @@
 <body>
 <main>
   <a href="/"><picture><source srcset="/assets/logo.png" media="(prefers-color-scheme: dark)"><img class="logo" src="/assets/logo-noir.png" alt="La Chambre 99" width="780" height="150"></picture></a>
-  <div class="sub" aria-hidden="true"><span>Date<br>Heure</span><span style="text-align:right">13 01 27<br>14:00</span></div>
+  <div class="sub" aria-hidden="true"><span>Date<br>Heure</span><span style="text-align:right">13 01 27<br><span id="h-debut">14:00</span></span></div>
 
   <div id="vue" aria-live="polite">
     <h1 id="titre">…</h1>
@@ -81,6 +81,7 @@ const show = (d) => {
   $('#titre').textContent = titres[d.statut] || '';
   $('#lead').textContent = leads[d.statut] || '';
   const maps = d.adresse ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(d.adresse) : '';
+  const hd = (d.horaires || '').split(' – ')[0]; if (hd) document.getElementById('h-debut').textContent = hd;
   const rows = [['Date', esc(d.jour)], ['Heure', esc(d.horaires)]];
   if (d.adresse) rows.push(['Lieu', `<a href="${maps}" target="_blank" rel="noopener">${esc(d.adresse)}</a>`]);
   if (d.tarif) rows.push(['Tarif', esc(d.tarif) + (d.paye ? ' · réglé' : '')]);

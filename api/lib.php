@@ -9,7 +9,7 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_co
 date_default_timezone_set('Europe/Paris');
 mb_internal_encoding('UTF-8');
 
-const C99_EVENT_DEBUT = '2027-01-13 14:00';
+const C99_EVENT_DEBUT = '2027-01-13 14:00'; // date du workshop ; l'heure de début se règle dans /admin
 const C99_MAIL = 'drickson@dake.studio';
 const C99_SITE = 'https://chambre99.dake.studio';
 
@@ -41,6 +41,7 @@ function c99_reglages() {
     'tarif' => '',          // texte affiché, ex. « 20 € »
     'montant' => 0,         // en euros, pour le lien PayPal
     'paypal' => '',         // lien paypal.me de Drickson
+    'debut' => '14:00',
     'fin' => '17:00',
     'infos' => '',          // infos pratiques envoyées avec la confirmation
     'notif' => true,        // e-mail à Drickson à chaque inscription
@@ -82,9 +83,14 @@ function c99_jour($fmt = 'long') {
   $t = strtotime(C99_EVENT_DEBUT);
   return ucfirst($jours[date('w', $t)]) . ' ' . date('j', $t) . ' ' . $mois[date('n', $t)] . ' ' . date('Y', $t);
 }
+// Début du workshop (timestamp) : la date fixe + l'heure réglée dans /admin
+function c99_debut_ts($r = null) {
+  $r = $r ?: c99_reglages();
+  return strtotime(date('Y-m-d', strtotime(C99_EVENT_DEBUT)) . ' ' . ($r['debut'] ?: '14:00'));
+}
 function c99_horaires($r) {
   $h = fn($s) => preg_match('/^(\d{1,2}):(\d\d)$/', trim($s), $m) ? str_pad($m[1], 2, '0', STR_PAD_LEFT) . ':' . $m[2] : $s;
-  return $h(date('H:i', strtotime(C99_EVENT_DEBUT))) . ($r['fin'] ? ' – ' . $h($r['fin']) : '');
+  return $h(date('H:i', c99_debut_ts($r))) . ($r['fin'] ? ' – ' . $h($r['fin']) : '');
 }
 
 function c99_eur($euros) {
