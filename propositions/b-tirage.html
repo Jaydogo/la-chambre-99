@@ -11,7 +11,12 @@
 <style>
   :root { --paper: #F2F0EA; --ink: #141210; --muted: #77716A; --sans: 'Archivo', system-ui, sans-serif; }
   * { box-sizing: border-box; }
-  html { background: var(--paper); }
+  /* Défilement aimanté : soit la photo, soit le formulaire plein écran.
+     Pas d'aimant pendant la saisie, pour ne pas sauter quand le clavier s'ouvre. */
+  html { background: var(--paper); scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+  html:has(.g-input:focus) { scroll-snap-type: none; }
+  .plate { scroll-snap-align: start; }
+  .volet { scroll-snap-align: end; }
   body { margin: 0; color: var(--ink); font: 13px/1.3 var(--sans); }
 
   /* Fond : colonnes de journal à peine visibles */
@@ -35,8 +40,8 @@
   .photo video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .photo img { position: absolute; left: 20%; width: 60%; top: 50%; transform: translateY(-50%); }
 
-  .volet { position: relative; z-index: 1; margin-top: -96px; /* le haut du volet dépasse sur le premier écran */ padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
-  .infos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; margin: 0 0 48px; }
+  .volet { position: relative; z-index: 1; margin-top: -96px; /* le haut du volet dépasse sur le premier écran */ }
+  .infos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; margin: 0; }
   .infos div { padding-top: 6px; }
   .infos dt { font: 10.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: rgba(255,255,255,.72); }
   .infos dd { margin: 3px 0 0; font-size: 14px; }
@@ -44,14 +49,15 @@
   /* Le volet : verre teinté, flou de la vidéo qui reste derrière */
   .glass {
     --mono: 'IBM Plex Mono', ui-monospace, monospace;
-    min-height: 100svh; margin-inline: calc(-13vw + 12px); padding: 22px 18px 18px; display: flex; flex-direction: column;
+    /* toujours exactement la hauteur de l'écran, barre du navigateur comprise */
+    height: 100vh; height: 100dvh; justify-content: space-between; gap: 20px; margin-inline: calc(-13vw + 12px); padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column;
     background: linear-gradient(160deg, rgba(255,255,255,.20), rgba(255,255,255,.04)), rgba(52,42,36,.34);
     -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4);
     border: 1px solid rgba(255,255,255,.28);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 24px 60px rgba(20,12,8,.18);
     color: #fff;
   }
-  .g-mark { display: flex; justify-content: space-between; align-items: center; font-size: 26px; line-height: 1; font-weight: 300; margin-bottom: 56px; }
+  .g-mark { display: flex; justify-content: space-between; align-items: center; font-size: 26px; line-height: 1; font-weight: 300; }
   .g-scroll { font: 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: rgba(255,255,255,.8); transition: opacity .4s ease; }
   .g-scroll.gone { opacity: 0; }
   /* Champs en tuiles de verre, sans traits : le libellé est dans la tuile */
@@ -73,24 +79,48 @@
   .err { margin: 8px 0 0; font: 11px var(--mono); color: #FFD3C7; }
   .send { margin-top: 12px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 0; background: #fff; color: #1A1412; font: 12px var(--mono); text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
   .send:hover { background: rgba(255,255,255,.85); }
-  .g-note { display: flex; justify-content: space-between; margin: auto 0 0; padding-top: 56px; font: 11px/1.3 var(--mono); text-transform: uppercase; color: rgba(255,255,255,.7); }
+  .g-note { display: flex; justify-content: space-between; margin: 0; font: 11px/1.3 var(--mono); text-transform: uppercase; color: rgba(255,255,255,.7); }
+  .g-note a { color: inherit; text-decoration: none; }
   .done { outline: none; }
+  /* Petits écrans : on resserre pour que tout tienne dans la hauteur */
+  @media (max-height: 700px) {
+    .g-field { padding: 7px 10px 6px; }
+    .g-input { font-size: 16px; }
+    .infos { gap: 10px 14px; }
+    .send { min-height: 42px; margin-top: 8px; }
+  }
   .done .big { margin: 0 0 14px; font: italic 300 64px/1 'Newsreader', serif; letter-spacing: -.03em; }
   .done p { margin: 0 0 4px; font: 12px/1.4 var(--mono); text-transform: uppercase; color: rgba(255,255,255,.85); }
   .done button { margin-top: 24px; min-height: 36px; padding: 0 12px; border: 1px solid rgba(255,255,255,.7); border-radius: 0; background: transparent; color: #fff; font: 12px var(--mono); text-transform: uppercase; cursor: pointer; }
 
+  /* Ordinateur : photo calée sur la hauteur de l'écran ; le volet prend toute la largeur,
+     infos à gauche et formulaire à droite. */
   @media (min-width: 900px) {
+    body { overflow-x: clip; }
     .news { columns: 7; font-size: 8px; }
-    .col { width: 420px; }
-    .glass { margin-inline: -40px; padding: 28px 28px 22px; }
+    .col { width: clamp(380px, 50vh, 560px); }
+    .row b { font-size: 15px; }
+    .glass {
+      margin-inline: calc(50% - 50vw); padding: 36px clamp(32px, 5vw, 80px) 32px;
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); grid-template-rows: auto 1fr auto;
+      column-gap: 8vw; row-gap: 0;
+    }
+    .g-mark { grid-column: 1 / -1; font-size: 30px; }
+    .infos { grid-column: 1; grid-row: 2; align-self: end; max-width: 520px; gap: 24px 32px; }
+    .infos dd { font-size: 18px; }
+    form, .done { grid-column: 2; grid-row: 2; align-self: end; }
+    .g-note { grid-column: 1 / -1; grid-row: 3; padding-top: 40px; }
+    .g-input { font-size: 20px; }
+    .g-field { padding: 12px 14px 11px; }
   }
+
 </style>
 </head>
 <body>
 <div class="news" aria-hidden="true" id="news"></div>
 
 <section class="plate col">
-  <div class="row top"><b>13·01·27</b><b>Drickson</b></div>
+  <div class="row top"><b>13.01.27</b><b>Drickson</b></div>
   <div class="photo">
     <video src="../assets/hero.mp4" poster="../assets/poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Un danseur freestyle face à un ventilateur"></video>
     <img src="../assets/logo.png" alt="La Chambre 99">
@@ -117,11 +147,11 @@
     </form>
     <div class="done" id="done" hidden tabindex="-1">
       <p class="big">Entre.</p>
-      <p>13·01·27 — 14 h</p>
+      <p>13.01.27 — 14 h</p>
       <p>Ta demande est notée.</p>
       <button type="button">Inscrire quelqu'un d'autre</button>
     </div>
-    <p class="g-note"><span>La Chambre 99</span><span>@[compte]</span></p>
+    <p class="g-note"><span>La Chambre 99</span><a href="https://www.instagram.com/drickson99/" target="_blank" rel="noopener">@drickson99</a></p>
   </div>
 </main>
 
