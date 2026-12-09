@@ -101,11 +101,11 @@
   @keyframes roll { from { transform: translateY(.12em); opacity: 0; } to { transform: none; opacity: 1; } }
   .unit.last .u-num { color: #fff; }
   /* Les deux thèmes, comme sur le visuel : 99 en script, texte en capitales larges */
-  /* Un seul 99, dans le style du logo, pour les deux thèmes empilés à côté */
-  .themes { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
-  .t-num { font: italic 400 64px/.8 'Playfair Display', serif; letter-spacing: -.03em; color: #fff; }
-  .themes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
-  .themes li { font: 400 11.5px/1.15 var(--sans); font-stretch: 125%; text-transform: uppercase; letter-spacing: .02em; }
+  /* Les deux thèmes, chacun avec son 99 dans le style du logo, et de l'air entre eux */
+  .themes { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 22px; }
+  .themes li { display: flex; align-items: center; gap: 12px; }
+  .t-num { font: italic 400 40px/.8 'Playfair Display', serif; letter-spacing: -.03em; color: #fff; }
+  .themes li > span:last-child { font: 400 11.5px/1.2 var(--sans); font-stretch: 125%; text-transform: uppercase; letter-spacing: .02em; }
   .g-count { margin-top: 10px !important; font: 12px/1 var(--mono); letter-spacing: .04em; color: rgba(255,255,255,.8); font-variant-numeric: tabular-nums; }
   .g-intro { margin-top: 28px !important; max-width: 28ch; font: 300 19px/1.2 'Newsreader', serif; letter-spacing: -.01em; }
   .done { outline: none; }
@@ -115,8 +115,8 @@
     .g-input { font-size: 16px; }
     .infos { gap: 10px 14px; }
     .g-intro { display: none; }
-    .themes { margin-top: 14px; }
-    .t-num { font-size: 52px; }
+    .themes { margin-top: 18px; gap: 14px; }
+    .t-num { font-size: 34px; }
     .g-left { gap: 18px; }
     .u-num { font-size: 10vw; }
     .g-intro { margin-top: 12px !important; font-size: 16px; }
@@ -177,14 +177,10 @@
           <div class="unit"><span class="u-label">Min</span><span class="u-num" data-u="m">00</span></div>
           <div class="unit"><span class="u-label">Sec</span><span class="u-num" data-u="s">00</span></div>
         </div>
-        <div class="themes">
-          <span class="t-num" aria-hidden="true">99</span>
-          <ul aria-label="99 façons d'utiliser l'espace, 99 changements d'énergie">
-            <li>Façons d'utiliser l'espace</li>
-            <li>Changements d'énergie</li>
-          </ul>
-        </div>
-        <p class="g-intro">Une porte, une pièce, un cercle. On écoute, on cherche, on se répond.</p>
+        <ul class="themes">
+          <li><span class="t-num">99</span><span>Façons d'utiliser<br>l'espace</span></li>
+          <li><span class="t-num">99</span><span>Changements<br>d'énergie</span></li>
+        </ul>
       </div>
       <dl class="infos">
         <div><dt>Date</dt><dd>13.01.27</dd></div>
