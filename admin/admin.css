@@ -1,5 +1,6 @@
 /* La Chambre 99 · back office — papier, mono, tuiles sans arrondi, comme le site */
 :root {
+  color-scheme: light dark;
   --paper: #F2F0EA; --ink: #141210; --muted: #77716A; --line: #DDD7CD; --tile: #E8E4DC; --white: #FFFFFF;
   --ok: #2F6B3A; --wait: #8A5A12; --bad: #9E2B1E;
   --sans: 'Archivo', system-ui, sans-serif; --mono: 'Red Hat Mono', ui-monospace, monospace; --serif: 'Playfair Display', Georgia, serif;
@@ -97,4 +98,15 @@ button, input, textarea, select { font: inherit; color: inherit; }
   .bar { grid-template-columns: 1fr 260px; align-items: center; }
   .list { padding: 16px 32px 64px; }
   .stat b { font-size: 34px; }
+}
+
+/* Mode nuit : déclaré pour que Safari (mode sombre forcé) l'utilise au lieu d'assombrir la page tout seul.
+   --white sert de surface (cartes) et de texte sur --ink : il devient sombre, --ink devient clair. */
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #15120F; --ink: #ECE6DC; --muted: #9A928A; --line: #2E2925; --tile: #24201C; --white: #1E1A17;
+    --ok: #8CC79A; --wait: #E2B866; --bad: #F08A7A; }
+  .top { background: rgba(21,18,15,.88); }
+  .badge--confirmee { background: #1F3324; }
+  .badge--attente { background: #3A2E18; }
+  .sheet::backdrop { background: rgba(0,0,0,.6); }
 }
