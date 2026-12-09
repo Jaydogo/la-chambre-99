@@ -4,26 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#F2F0EA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#15120F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FBF9F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161312" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Chambre 99">
-<title>La Chambre 99 · Inscriptions</title>
+<title>Inscriptions · La Chambre 99</title>
 <link rel="apple-touch-icon" href="../assets/poster.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400;600&family=Archivo:wdth,wght@100..125,400..700&family=Playfair+Display:ital,wght@1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=2">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Red+Hat+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css?v=4">
 </head>
 <body>
+<div class="bg" aria-hidden="true"></div>
 
 <!-- Connexion -->
 <section class="login" id="login" hidden>
   <form class="login-box" id="login-form" novalidate>
-    <p class="brand">La Chambre 99</p>
-    <p class="kicker" id="login-kicker">Inscriptions</p>
-    <label class="field">Code<input id="code" type="password" autocomplete="current-password" required></label>
-    <label class="field" id="code2-wrap" hidden>Confirme le code<input id="code2" type="password" autocomplete="new-password"></label>
+    <img class="login-logo" src="../assets/logo.png" alt="La Chambre 99" width="780" height="150">
+    <h1 id="login-title">Entrer</h1>
+    <p class="sub" id="login-kicker"></p>
+    <label class="field">Code<input class="input" id="code" type="password" autocomplete="current-password" required></label>
+    <label class="field" id="code2-wrap" hidden>Confirme le code<input class="input" id="code2" type="password" autocomplete="new-password"></label>
     <p class="hint" id="login-hint"></p>
     <button class="btn btn--full" type="submit" id="login-btn">Entrer</button>
   </form>
@@ -32,73 +37,100 @@
 <!-- Back office -->
 <div class="app" id="app" hidden>
   <header class="top">
-    <div class="top-row">
-      <p class="brand">La Chambre 99</p>
-      <div class="top-acts">
-        <a class="btn btn--ghost btn--s" href="api.php?a=export" download>Export</a>
-        <button class="btn btn--ghost btn--s" type="button" data-a="reglages">Réglages</button>
-      </div>
-    </div>
-    <div class="stats" id="stats"></div>
-    <div class="bar">
-      <div class="tabs" id="tabs" role="tablist"></div>
-      <input class="search" id="search" type="search" placeholder="Rechercher" aria-label="Rechercher une inscription">
-    </div>
+    <a class="logo" href="../" target="_blank" rel="noopener" title="Ouvrir le site"><img src="../assets/logo.png" alt="La Chambre 99" width="780" height="150"></a>
+    <nav class="side-nav" aria-label="Sections">
+      <button type="button" data-view="liste" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18.5 19.5c-.3-2-1.2-3.4-2.6-4.3"/></svg><span>Inscriptions</span><i class="nav-n" data-n></i></button>
+      <button type="button" data-view="reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h8.5M17.5 8H20M4 16h2.5M11.5 16H20"/><circle cx="15" cy="8" r="2.5"/><circle cx="9" cy="16" r="2.5"/></svg><span>Réglages</span></button>
+      <a href="api.php?a=export" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Export</span></a>
+      <a href="../" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9h17M7 6.8h.01M9.5 6.8h.01"/></svg><span>Le site</span></a>
+    </nav>
+    <span class="status" id="status" aria-live="polite">À jour</span>
   </header>
 
-  <main class="list" id="list" aria-live="polite"></main>
+  <main class="views">
+    <!-- Inscriptions -->
+    <section class="page" id="v-liste">
+      <div class="ph"><h1>Inscriptions</h1><button class="round" type="button" data-a="rafraichir" aria-label="Actualiser" title="Actualiser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4.5v3.5h-3.5"/></svg></button></div>
+      <div class="dash" id="dash"></div>
+      <div class="bar">
+        <div class="seg" id="tabs" role="tablist" aria-label="Filtrer"></div>
+        <label class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input class="input" id="search" type="search" placeholder="Rechercher" aria-label="Rechercher une inscription"></label>
+      </div>
+      <div id="list" aria-live="polite"></div>
+    </section>
+
+    <!-- Fiche d'une inscription -->
+    <section class="page" id="v-fiche" hidden></section>
+
+    <!-- Réglages -->
+    <section class="page" id="v-reglages" hidden>
+      <div class="ph"><h1>Réglages</h1></div>
+      <form class="settings" id="reg-form" novalidate>
+        <div class="box">
+          <p class="caps">Inscriptions</p>
+          <label class="switch"><span>Inscriptions ouvertes</span><input type="checkbox" name="ouvert"></label>
+          <label class="field">Nombre de places<input class="input" name="places" type="number" min="1" max="500" inputmode="numeric"></label>
+          <label class="switch"><span>M'envoyer un e-mail à chaque inscription</span><input type="checkbox" name="notif"></label>
+        </div>
+        <div class="box">
+          <p class="caps">Le workshop</p>
+          <label class="field">Adresse<input class="input" name="adresse" placeholder="12 rue …, 75011 Paris"></label>
+          <div class="two">
+            <label class="field">Heure de fin<input class="input" name="fin" placeholder="17:00" inputmode="numeric"></label>
+            <label class="field">Tarif affiché<input class="input" name="tarif" placeholder="20 €"></label>
+          </div>
+          <label class="field">Infos pratiques (dans l'e-mail de confirmation)<textarea class="input" name="infos" rows="3" placeholder="Prévois une tenue souple, de l'eau…"></textarea></label>
+        </div>
+        <div class="box">
+          <p class="caps">PayPal</p>
+          <div class="two">
+            <label class="field">Ton lien PayPal<input class="input" name="paypal" placeholder="paypal.me/drickson" inputmode="url" autocapitalize="off"></label>
+            <label class="field">Montant (€)<input class="input" name="montant" placeholder="20" inputmode="decimal"></label>
+          </div>
+          <p class="hint" id="pp-hint"></p>
+        </div>
+        <button class="btn btn--full" type="button" data-a="reg-save">Enregistrer</button>
+
+        <div class="box">
+          <p class="caps">E-mails</p>
+          <p class="hint">Reçois un exemple sur drickson@dake.studio :</p>
+          <div class="row-btns">
+            <button class="btn btn--ghost btn--s" type="button" data-a="test" data-q="recue">Demande reçue</button>
+            <button class="btn btn--ghost btn--s" type="button" data-a="test" data-q="confirmee">Confirmation</button>
+            <button class="btn btn--ghost btn--s" type="button" data-a="test" data-q="attente">Liste d'attente</button>
+            <button class="btn btn--ghost btn--s" type="button" data-a="test" data-q="paypal">Lien PayPal</button>
+          </div>
+        </div>
+        <div class="box">
+          <p class="caps">Accès</p>
+          <label class="field">Nouveau code (6 caractères min.)<input class="input" id="newcode" type="password" autocomplete="new-password"></label>
+          <div class="row-btns">
+            <button class="btn btn--ghost btn--s" type="button" data-a="code">Changer le code</button>
+            <button class="btn btn--ghost btn--s" type="button" data-a="logout">Se déconnecter</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Téléphone : barre du bas -->
+  <nav class="tabbar" aria-label="Sections">
+    <button type="button" data-view="liste" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18.5 19.5c-.3-2-1.2-3.4-2.6-4.3"/></svg><span>Inscriptions</span><i class="nav-n" data-n></i></button>
+    <button type="button" data-view="reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h8.5M17.5 8H20M4 16h2.5M11.5 16H20"/><circle cx="15" cy="8" r="2.5"/><circle cx="9" cy="16" r="2.5"/></svg><span>Réglages</span></button>
+    <a href="api.php?a=export" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Export</span></a>
+    <a href="../" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9h17M7 6.8h.01M9.5 6.8h.01"/></svg><span>Le site</span></a>
+  </nav>
 </div>
 
-<!-- Réglages -->
-<dialog class="sheet" id="sheet">
-  <form method="dialog" class="sheet-in" id="reg-form" novalidate>
-    <div class="sheet-head"><p class="kicker">Réglages</p><button class="btn btn--ghost btn--s" value="fermer" formnovalidate>Fermer</button></div>
-
-    <p class="group">Inscriptions</p>
-    <label class="switch"><input type="checkbox" name="ouvert"><span>Inscriptions ouvertes</span></label>
-    <label class="field">Nombre de places<input name="places" type="number" min="1" max="500" inputmode="numeric"></label>
-    <label class="switch"><input type="checkbox" name="notif"><span>M'envoyer un e-mail à chaque inscription</span></label>
-
-    <p class="group">Le workshop</p>
-    <label class="field">Adresse<input name="adresse" placeholder="12 rue …, 75011 Paris"></label>
-    <label class="field">Heure de fin<input name="fin" placeholder="17:00" inputmode="numeric"></label>
-    <label class="field">Tarif affiché sur le site<input name="tarif" placeholder="20 €"></label>
-    <label class="field">Infos pratiques (dans l'e-mail de confirmation)<textarea name="infos" rows="3" placeholder="Prévois une tenue souple, de l'eau…"></textarea></label>
-
-    <p class="group">PayPal</p>
-    <label class="field">Ton lien PayPal<input name="paypal" placeholder="paypal.me/drickson" inputmode="url" autocapitalize="off"></label>
-    <label class="field">Montant à régler (€)<input name="montant" placeholder="20" inputmode="decimal"></label>
-    <p class="hint" id="pp-hint"></p>
-
-    <button class="btn btn--full" type="button" data-a="reg-save">Enregistrer</button>
-
-    <p class="group">E-mails</p>
-    <p class="hint">Reçois un exemple sur drickson@dake.studio :</p>
-    <div class="row-btns">
-      <button class="btn btn--ghost btn--s" type="button" data-a="test" data-q="recue">Demande reçue</button>
-      <button class="btn btn--ghost btn--s" type="button" data-a="test" data-q="confirmee">Confirmation</button>
-      <button class="btn btn--ghost btn--s" type="button" data-a="test" data-q="attente">Liste d'attente</button>
-      <button class="btn btn--ghost btn--s" type="button" data-a="test" data-q="paypal">Lien PayPal</button>
-    </div>
-
-    <p class="group">Accès</p>
-    <label class="field">Nouveau code (6 caractères min.)<input id="newcode" type="password" autocomplete="new-password"></label>
-    <div class="row-btns">
-      <button class="btn btn--ghost btn--s" type="button" data-a="code">Changer le code</button>
-      <button class="btn btn--ghost btn--s" type="button" data-a="logout">Se déconnecter</button>
-    </div>
-  </form>
-</dialog>
-
 <!-- Confirmer une inscription -->
-<dialog class="sheet sheet--small" id="confirm">
-  <form method="dialog" class="sheet-in">
-    <p class="kicker">Confirmer</p>
-    <p class="confirm-name" id="confirm-name"></p>
+<dialog class="modal" id="confirm">
+  <form method="dialog" class="modal-box">
+    <p class="caps">Confirmer la place</p>
+    <p class="modal-name" id="confirm-name"></p>
     <p class="hint">Elle reçoit l'e-mail de confirmation avec le lien vers sa place : date, adresse, itinéraire, calendrier et annulation.</p>
-    <label class="switch" id="confirm-pp-wrap"><input type="checkbox" id="confirm-pp"><span>Joindre le lien PayPal</span></label>
-    <p class="hint" id="confirm-warn"></p>
-    <div class="row-btns">
+    <label class="switch" id="confirm-pp-wrap"><span>Joindre le lien PayPal</span><input type="checkbox" id="confirm-pp"></label>
+    <p class="hint is-bad" id="confirm-warn"></p>
+    <div class="row-btns row-btns--end">
       <button class="btn btn--ghost" value="non">Annuler</button>
       <button class="btn" value="oui" id="confirm-ok">Confirmer et envoyer</button>
     </div>
@@ -106,6 +138,6 @@
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="admin.js?v=1"></script>
+<script src="admin.js?v=4"></script>
 </body>
 </html>
