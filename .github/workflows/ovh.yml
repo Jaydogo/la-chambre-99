@@ -1,0 +1,26 @@
+# Envoie le site sur chambre99.dake.studio (dossier « drickson » de l'hébergement OVH) à chaque push sur main.
+name: Mise en ligne OVH
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: ovh
+jobs:
+  envoi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Envoi SFTP
+        env:
+          HOTE: ${{ secrets.OVH_SFTP_HOST }}
+          LOGIN: ${{ secrets.OVH_SFTP_USER }}
+          MDP: ${{ secrets.OVH_SFTP_PASSWORD }}
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y lftp
+          lftp -u "$LOGIN","$MDP" "sftp://$HOTE" -e "
+            set sftp:auto-confirm yes; set net:max-retries 3; set net:timeout 30;
+            mirror -R --verbose --parallel=4 \
+              --exclude-glob .git/ --exclude-glob .github/ \
+              --exclude-glob README.md --exclude-glob DEPLOIEMENT.md \
+              ./ drickson/;
+            quit"
