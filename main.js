@@ -79,6 +79,20 @@
     return data;
   }
 
+  // Barre de progression : nombre d'infos obligatoires remplies.
+  const count = document.getElementById('count');
+  const fill = document.getElementById('fill');
+  const required = [...form.elements].filter((el) => el.required);
+  const progress = () => {
+    const ok = required.filter((el) => el.value.trim() && el.checkValidity()).length;
+    count.textContent = `${ok}/${required.length}`;
+    fill.style.width = `${(ok / required.length) * 100}%`;
+  };
+  form.addEventListener('input', (e) => {
+    if (e.target.getAttribute('aria-invalid') === 'true' && e.target.checkValidity()) e.target.removeAttribute('aria-invalid');
+    progress();
+  });
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     let firstInvalid = null;
@@ -103,6 +117,7 @@
 
   again.addEventListener('click', () => {
     form.reset();
+    progress();
     for (const el of form.elements) el.removeAttribute('aria-invalid');
     doneView.hidden = true;
     formView.hidden = false;

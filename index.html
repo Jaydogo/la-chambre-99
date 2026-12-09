@@ -38,23 +38,55 @@
 
     <section class="signup" aria-labelledby="frapper">
       <div id="form-view">
-        <h2 id="frapper">Frapper à la porte</h2>
-        <form id="form" novalidate>
-          <div class="row">
-            <label>Prénom<input class="field" name="prenom" required autocomplete="given-name"></label>
-            <label>Nom<input class="field" name="nom" required autocomplete="family-name"></label>
+        <form id="form" class="deck" novalidate>
+          <div class="card card-bar">
+            <h2 id="frapper">Frapper à la porte</h2>
+            <span class="arrow" aria-hidden="true">→</span>
           </div>
-          <label>E-mail<input class="field" type="email" name="email" required autocomplete="email"></label>
-          <label>Téléphone<input class="field" type="tel" name="tel" autocomplete="tel"></label>
-          <label>Ton style, en un mot (facultatif)<input class="field" name="style"></label>
+
+          <fieldset class="card">
+            <legend class="card-head"><span>Qui frappe</span><span class="dot" aria-hidden="true"></span></legend>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="card-rows">
+              <label>Prénom<input class="field" name="prenom" required autocomplete="given-name"></label>
+              <label>Nom<input class="field" name="nom" required autocomplete="family-name"></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="card">
+            <legend class="card-head"><span>Te joindre</span><span class="dot" aria-hidden="true"></span></legend>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="card-rows">
+              <label>E-mail<input class="field" type="email" name="email" required autocomplete="email"></label>
+              <label>Téléphone<input class="field" type="tel" name="tel" autocomplete="tel"></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="card">
+            <legend class="card-head"><span>Ton style</span><span class="dot" aria-hidden="true"></span></legend>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="card-rows">
+              <label>En un mot (facultatif)<input class="field" name="style"></label>
+            </div>
+            <div class="card-meta">
+              <span>Ta place<br><b>13 · 01 · 27 — 14 h</b></span>
+              <span id="count">0/3</span>
+            </div>
+            <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+          </fieldset>
+
           <p class="error" id="error" role="alert" hidden></p>
-          <button class="knock" type="submit">Toc toc →</button>
+          <button class="card card-bar knock" type="submit"><span>Toc toc</span><span class="arrow" aria-hidden="true">→</span></button>
         </form>
       </div>
-      <div id="done-view" class="done" hidden tabindex="-1">
+      <div id="done-view" class="done card" hidden tabindex="-1">
         <p class="done-title">Entre.</p>
-        <p>La porte sera ouverte le 13 01 27 à 14 h.<br>Ta demande est bien notée.</p>
-        <button type="button" class="link" id="again">Inscrire quelqu'un d'autre</button>
+        <div class="card-meta">
+          <span>La porte sera ouverte<br><b>13 · 01 · 27 — 14 h</b></span>
+          <span>Demande notée</span>
+        </div>
+        <div class="bar" aria-hidden="true"><i style="width:100%"></i></div>
+        <button type="button" class="link" id="again">Inscrire quelqu'un d'autre →</button>
       </div>
     </section>
 
