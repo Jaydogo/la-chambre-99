@@ -154,35 +154,55 @@
   .done p { margin: 0 0 4px; font: 12px/1.4 var(--mono); text-transform: uppercase; color: rgba(255,255,255,.85); }
   .done button { margin-top: 24px; min-height: 36px; padding: 0 12px; border: 1px solid rgba(255,255,255,.7); border-radius: 0; background: transparent; color: #fff; font: 12px var(--mono); text-transform: uppercase; cursor: pointer; }
 
-  /* Ordinateur : photo calée sur la hauteur de l'écran ; le volet prend toute la largeur,
-     infos à gauche et formulaire à droite. */
+  /* ===== Ordinateur : diptyque. Vidéo encadrée de papier à gauche, inscription à droite. ===== */
   @media (min-width: 900px) {
-    body { overflow-x: clip; }
-    .news { columns: 7; font-size: 8px; }
-    .col { width: clamp(380px, 50vh, 560px); }
-    .row b { font-size: 15px; }
-    .volet { margin-top: -132px; }
-    .glass {
-      margin-inline: calc(50% - 50vw + 12px); padding: 36px clamp(32px, 5vw, 80px) 32px;
-      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); grid-template-rows: auto auto 1fr auto auto auto;
-      column-gap: 8vw; row-gap: 0;
-    }
-    .g-mark { grid-column: 1 / -1; font-size: 30px; }
-    /* le compteur prend toute la largeur, du bord gauche au bord droit du formulaire */
-    .g-left, .g-lead { display: contents; }
-    .clock { grid-column: 1 / -1; grid-row: 2; margin-top: 32px; gap: 8px; }
-    .themes { grid-column: 1; grid-row: 4; margin-top: 0; max-width: 560px; }
-    .infos { grid-column: 1; grid-row: 5; margin-top: 48px; max-width: 560px; }
-    .infos { gap: 24px 32px; }
-    .u-num { font-size: clamp(72px, 9vw, 168px); }
-    .unit { padding: 16px 18px 12px; }
-    .u-label { font-size: 11px; }
-    .g-intro { font-size: 24px; }
-    .infos dd { font-size: 18px; }
-    form, .done { grid-column: 2; grid-row: 4 / 6; align-self: end; }
-    .g-note { grid-column: 1 / -1; grid-row: 6; padding-top: 32px; }
-    .g-input { font-size: 20px; }
-    .g-field { padding: 12px 14px 11px; }
+    html { scroll-snap-type: none; }
+    /* une seule marge pour tout l'écran : le haut et le bas des deux moitiés tombent sur les mêmes lignes */
+    :root { --m: clamp(40px, 7vh, 80px); }
+    body { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; overflow: hidden; }
+    .news { columns: 4; }
+    /* gauche : la planche, la vidéo calée sur la hauteur, marge de papier tout autour */
+    .plate.col { position: sticky; top: 0; width: auto; height: 100vh; margin: 0; padding: 0;
+      display: grid; grid-template-columns: auto; align-content: center; justify-content: center; }
+    /* calée sur la hauteur, mais jamais plus près des bords que la marge du haut */
+    .plate .photo { height: min(calc(100vh - 2 * var(--m) - 2 * (18px + 16px)), calc((50vw - 2 * var(--m)) * 1.25)); width: auto; }
+    .row b { font-size: 14px; line-height: 18px; }
+    .row.top { margin-bottom: 16px; } .row.bot { margin-top: 16px; }
+    /* droite : le volet occupe toute la moitié, sans débord */
+    .volet.col { width: auto; margin: 0; padding: 0; }
+    .glass { height: 100vh; margin: 0; border: 0; box-shadow: none;
+      padding: var(--m) clamp(40px, 5vw, 96px);
+      display: flex; flex-direction: column; gap: clamp(28px, 5vh, 48px); }
+    /* en-tête en haut, signature en bas, sur les lignes des légendes de la photo ; le reste au centre */
+    .glass > * { width: 100%; max-width: 600px; margin-inline: auto; }
+    .g-mark { margin-bottom: auto; height: 18px; }
+    .g-note { margin-top: auto; line-height: 18px; }
+    .g-left { display: flex; flex-direction: column; gap: clamp(28px, 5vh, 48px); }
+    .g-lead { display: block; }
+    .g-mark { font-size: 22px; }
+    .g-scroll { opacity: 0; } .g-title { opacity: 1; }
+    .clock { margin: 0; gap: 4px; }
+    .unit { padding: 12px 12px 9px; }
+    .u-num { font-size: clamp(40px, 4.4vw, 80px); }
+    .themes { margin-top: clamp(24px, 4vh, 36px); gap: 14px; }
+    .t-num { font-size: 36px; }
+    .infos { margin: 0; gap: 16px 24px; }
+    .infos div { padding-top: 0; }
+    .infos dd { font-size: 16px; }
+    .g-intro { display: none; }
+    .g-input { font-size: 18px; }
+    .g-field { padding: 10px 12px 9px; }
+  }
+  @media (min-width: 900px) and (max-height: 760px) {
+    .themes { display: none; }
+    .u-num { font-size: clamp(36px, 3.6vw, 64px); }
+  }
+  /* la moitié droite : l'image de la vidéo floutée en plein bord, derrière le verre */
+  @media (min-width: 900px) {
+    .volet { position: relative; overflow: hidden; }
+    .volet::before { content: ""; position: absolute; inset: -60px; z-index: -1;
+      background: url(assets/poster.jpg) center / cover; filter: blur(36px) brightness(.7); }
+    .glass { background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.02)), rgba(42,34,29,.30); }
   }
 
   /* Mode nuit : déclaré pour que Safari (mode sombre forcé) l'utilise au lieu d'assombrir la page tout seul */
