@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Chambre 99 — Workshop freestyle · 13.01.27</title>
+<meta name="description" content="La Chambre 99, workshop freestyle. 13 janvier 2027, 14 h. Inscriptions ouvertes.">
+<meta name="theme-color" content="#F4F3F1">
+<meta property="og:title" content="La Chambre 99 — Workshop freestyle">
+<meta property="og:description" content="13 · 01 · 27 — 14 h. Frapper à la porte.">
+<meta property="og:image" content="assets/poster.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..600&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page">
+
+  <div class="hero">
+    <video class="hero-video" src="assets/hero.mp4" poster="assets/poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Un danseur freestyle face à un ventilateur"></video>
+    <div class="hero-logo">
+      <h1><img src="assets/logo.png" alt="La Chambre 99" width="780" height="150"></h1>
+    </div>
+  </div>
+
+  <p class="tags"><span>Freestyle</span><span>Workshop</span></p>
+  <div class="frieze" aria-hidden="true"></div>
+
+  <main class="content">
+    <dl class="infos">
+      <div><dt>Date</dt><dd>13 · 01 · 27</dd></div>
+      <div><dt>Heure</dt><dd>14 h</dd></div>
+      <div><dt>Lieu</dt><dd>[Adresse]</dd></div>
+      <div><dt>Places · Tarif</dt><dd>[Nb] · [Prix]</dd></div>
+    </dl>
+
+    <section class="signup" aria-labelledby="frapper">
+      <div id="form-view">
+        <h2 id="frapper">Frapper à la porte</h2>
+        <form id="form" novalidate>
+          <div class="row">
+            <label>Prénom<input class="field" name="prenom" required autocomplete="given-name"></label>
+            <label>Nom<input class="field" name="nom" required autocomplete="family-name"></label>
+          </div>
+          <label>E-mail<input class="field" type="email" name="email" required autocomplete="email"></label>
+          <label>Téléphone<input class="field" type="tel" name="tel" autocomplete="tel"></label>
+          <label>Ton style, en un mot (facultatif)<input class="field" name="style"></label>
+          <p class="error" id="error" role="alert" hidden></p>
+          <button class="knock" type="submit">Toc toc →</button>
+        </form>
+      </div>
+      <div id="done-view" class="done" hidden tabindex="-1">
+        <p class="done-title">Entre.</p>
+        <p>La porte sera ouverte le 13 01 27 à 14 h.<br>Ta demande est bien notée.</p>
+        <button type="button" class="link" id="again">Inscrire quelqu'un d'autre</button>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>La Chambre 99</span>
+      <a href="https://instagram.com/">@[compte]</a>
+    </footer>
+  </main>
+
+</div>
+<script src="main.js"></script>
+</body>
+</html>
