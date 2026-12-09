@@ -24,7 +24,8 @@
   .news p { margin: 0 0 6px; text-indent: 1.2em; }
 
   .col { position: relative; width: min(74vw, 460px); margin: 0 auto; }
-  .plate { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 64px 0; }
+  /* La photo reste en place ; le volet de verre monte par-dessus. */
+  .plate { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 64px 0; }
   .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
   .row b { font-weight: 700; font-size: 13px; letter-spacing: .01em; text-transform: uppercase; }
   .row.top { margin-bottom: 14px; }
@@ -34,28 +35,23 @@
   .photo video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .photo img { position: absolute; left: 20%; width: 60%; top: 50%; transform: translateY(-50%); }
 
-  .sheet { padding: 32px 0 calc(56px + env(safe-area-inset-bottom)); }
-  .infos { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; margin: 0 0 24px; }
-  .infos div { border-top: 1.5px solid var(--ink); padding-top: 6px; }
-  .infos dt { font-weight: 700; text-transform: uppercase; }
-  .infos dd { margin: 2px 0 0; }
+  .volet { position: relative; z-index: 1; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .infos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; margin: 0 0 48px; }
+  .infos div { border-top: 1px solid rgba(255,255,255,.4); padding-top: 6px; }
+  .infos dt { font: 10.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: rgba(255,255,255,.72); }
+  .infos dd { margin: 3px 0 0; font-size: 14px; }
 
-  /* Formulaire : verre clair posé sur la vidéo floutée (fond coloré et flou derrière le verre) */
-  .zone { position: relative; margin-inline: calc(50% - 50vw); padding: 96px 16px 104px; overflow: hidden; isolation: isolate;
-    -webkit-mask-image: linear-gradient(transparent, #000 88px, #000 calc(100% - 88px), transparent); mask-image: linear-gradient(transparent, #000 88px, #000 calc(100% - 88px), transparent); }
-  .zone-bg { position: absolute; inset: -12%; z-index: -1; width: 124%; height: 124%; object-fit: cover; filter: blur(42px) saturate(1.3) brightness(1.05); }
-  .zone::after { content: ""; position: absolute; inset: 0; z-index: -1;
-    background: radial-gradient(120% 80% at 100% 100%, rgb(150 80 35 / 45%), transparent 60%); }
+  /* Le volet : verre teinté, flou de la vidéo qui reste derrière */
   .glass {
     --mono: 'IBM Plex Mono', ui-monospace, monospace;
-    max-width: 420px; margin: 0 auto; padding: 22px 20px 20px;
-    background: linear-gradient(160deg, rgba(255,255,255,.26), rgba(255,255,255,.10));
+    min-height: 100svh; margin-inline: calc(-13vw + 12px); padding: 22px 18px 18px; display: flex; flex-direction: column;
+    background: linear-gradient(160deg, rgba(255,255,255,.20), rgba(255,255,255,.04)), rgba(52,42,36,.34);
     -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4);
     border: 1px solid rgba(255,255,255,.28);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 24px 60px rgba(20,12,8,.18);
     color: #fff;
   }
-  .g-mark { font-size: 26px; line-height: 1; font-weight: 300; margin-bottom: 64px; }
+  .g-mark { font-size: 26px; line-height: 1; font-weight: 300; margin-bottom: 56px; }
   form { display: grid; gap: 18px; }
   .g-field { display: grid; gap: 6px; font: 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: rgba(255,255,255,.78); }
   .g-input {
@@ -68,16 +64,16 @@
   .err { margin: 0; font: 11px var(--mono); color: #FFD3C7; }
   .send { justify-self: start; margin-top: 10px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 0; background: #fff; color: #1A1412; font: 12px var(--mono); text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
   .send:hover { background: rgba(255,255,255,.85); }
-  .g-note { margin: 40px 0 0; font: 11px/1.3 var(--mono); text-transform: uppercase; color: rgba(255,255,255,.7); }
+  .g-note { display: flex; justify-content: space-between; margin: auto 0 0; padding-top: 56px; font: 11px/1.3 var(--mono); text-transform: uppercase; color: rgba(255,255,255,.7); }
   .done { outline: none; }
   .done .big { margin: 0 0 14px; font: italic 300 64px/1 'Newsreader', serif; letter-spacing: -.03em; }
   .done p { margin: 0 0 4px; font: 12px/1.4 var(--mono); text-transform: uppercase; color: rgba(255,255,255,.85); }
   .done button { margin-top: 24px; min-height: 36px; padding: 0 12px; border: 1px solid rgba(255,255,255,.7); border-radius: 0; background: transparent; color: #fff; font: 12px var(--mono); text-transform: uppercase; cursor: pointer; }
-  .foot { margin-top: 24px; }
 
   @media (min-width: 900px) {
     .news { columns: 7; font-size: 8px; }
     .col { width: 420px; }
+    .glass { margin-inline: -40px; padding: 28px 28px 22px; }
   }
 </style>
 </head>
@@ -93,37 +89,31 @@
   <div class="row bot"><b>Freestyle</b><small>Workshop au [Adresse], à 14 h.<br>Premier concept solo : <b style="font-size:inherit;text-transform:none;font-style:italic">@[compte]</b>.</small></div>
 </section>
 
-<main class="sheet col">
-  <dl class="infos">
-    <div><dt>Date</dt><dd>13 janvier 2027</dd></div>
-    <div><dt>Heure</dt><dd>14 h</dd></div>
-    <div><dt>Lieu</dt><dd>[Adresse]</dd></div>
-    <div><dt>Places · Tarif</dt><dd>[Nb] · [Prix]</dd></div>
-  </dl>
-
-  <section class="zone" aria-label="Inscription">
-    <video class="zone-bg" src="../assets/hero.mp4" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
-    <div class="glass">
-      <div class="g-mark" aria-hidden="true">✳</div>
-      <form data-done="done" novalidate>
-        <label class="g-field">Prénom<input class="g-input" name="prenom" required autocomplete="given-name"></label>
-        <label class="g-field">Nom<input class="g-input" name="nom" required autocomplete="family-name"></label>
-        <label class="g-field">E-mail<input class="g-input" type="email" name="email" required autocomplete="email"></label>
-        <label class="g-field">Téléphone<input class="g-input" type="tel" name="tel" autocomplete="tel"></label>
-        <p class="err" role="alert" hidden>Il manque prénom, nom ou un e-mail valide.</p>
-        <button class="send" type="submit">S'inscrire</button>
-      </form>
-      <div class="done" id="done" hidden tabindex="-1">
-        <p class="big">Entre.</p>
-        <p>13·01·27 — 14 h</p>
-        <p>Ta demande est notée.</p>
-        <button type="button">Inscrire quelqu'un d'autre</button>
-      </div>
-      <p class="g-note">Workshop freestyle<br>[Nb] places · [Prix]</p>
+<main class="volet col" aria-label="Inscription">
+  <div class="glass">
+    <div class="g-mark" aria-hidden="true">✳</div>
+    <dl class="infos">
+      <div><dt>Date</dt><dd>13 janvier 2027</dd></div>
+      <div><dt>Heure</dt><dd>14 h</dd></div>
+      <div><dt>Lieu</dt><dd>[Adresse]</dd></div>
+      <div><dt>Places · Tarif</dt><dd>[Nb] · [Prix]</dd></div>
+    </dl>
+    <form data-done="done" novalidate>
+      <label class="g-field">Prénom<input class="g-input" name="prenom" required autocomplete="given-name"></label>
+      <label class="g-field">Nom<input class="g-input" name="nom" required autocomplete="family-name"></label>
+      <label class="g-field">E-mail<input class="g-input" type="email" name="email" required autocomplete="email"></label>
+      <label class="g-field">Téléphone<input class="g-input" type="tel" name="tel" autocomplete="tel"></label>
+      <p class="err" role="alert" hidden>Il manque prénom, nom ou un e-mail valide.</p>
+      <button class="send" type="submit">S'inscrire</button>
+    </form>
+    <div class="done" id="done" hidden tabindex="-1">
+      <p class="big">Entre.</p>
+      <p>13·01·27 — 14 h</p>
+      <p>Ta demande est notée.</p>
+      <button type="button">Inscrire quelqu'un d'autre</button>
     </div>
-  </section>
-
-  <div class="row foot"><b>La Chambre 99</b><small>@[compte]</small></div>
+    <p class="g-note"><span>La Chambre 99</span><span>@[compte]</span></p>
+  </div>
 </main>
 
 <script>
