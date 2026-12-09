@@ -14,10 +14,10 @@ jobs:
         env:
           HOTE: ${{ secrets.OVH_SFTP_HOST }}
           LOGIN: ${{ secrets.OVH_SFTP_USER }}
-          MDP: ${{ secrets.OVH_SFTP_PASSWORD }}
+          LFTP_PASSWORD: ${{ secrets.OVH_SFTP_PASSWORD }}
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y lftp
-          lftp -u "$LOGIN","$MDP" "sftp://$HOTE" -e "
+          lftp --env-password -u "$LOGIN" "sftp://$HOTE" -e "
             set sftp:auto-confirm yes; set net:max-retries 3; set net:timeout 30;
             mirror -R --verbose --parallel=4 \
               --exclude-glob .git/ --exclude-glob .github/ \
