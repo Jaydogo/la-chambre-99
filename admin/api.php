@@ -101,7 +101,7 @@ if ($action === 'test-mail') {
   $quoi = $in['quoi'] ?? 'confirmee';
   $ok = match ($quoi) {
     'recue' => c99_mail_recue($faux, $r), 'attente' => c99_mail_attente($faux, $r, 1),
-    'paypal' => c99_mail_paypal($faux, $r), default => c99_mail_confirmee($faux, $r, !empty($in['paypal'])),
+    'paypal' => c99_mail_paypal($faux, $r), default => c99_mail_confirmee($faux, $r),
   };
   c99_reply($ok ? 200 : 500, ['ok' => $ok]);
 }
@@ -119,9 +119,8 @@ $res = c99_with_list(function (&$list) use ($id, $action, $in, $r, &$envoi) {
   switch ($action) {
     case 'confirmer':
       if ($i['statut'] !== 'confirmee' && count(array_filter($list, fn($y) => $y['statut'] === 'confirmee')) >= (int)$r['places'] && empty($in['forcer'])) return ['erreur' => 'complet'];
-      $set('confirmee', 'Confirmée' . (!empty($in['paypal']) ? ' + lien PayPal' : ''));
-      if (!empty($in['paypal'])) $i['paypal_envoye'] = date('c');
-      $envoi = ['confirmee', $i, !empty($in['paypal'])];
+      $set('confirmee', 'Confirmée');
+      $envoi = ['confirmee', $i];
       break;
     case 'attente': $set('attente', 'Passée en liste d’attente'); if (!empty($in['mail'])) $envoi = ['attente', $i]; break;
     case 'refuser': $set('refusee', 'Refusée'); if (!empty($in['mail'])) $envoi = ['refusee', $i]; break;
@@ -134,7 +133,11 @@ $res = c99_with_list(function (&$list) use ($id, $action, $in, $r, &$envoi) {
     case 'paypal':
       $i['paypal_envoye'] = date('c'); c99_log($i, 'Lien PayPal envoyé'); $envoi = ['paypal', $i];
       break;
-    case 'paye': $i['paye'] = empty($in['annuler']) ? date('c') : null; c99_log($i, $i['paye'] ? 'Marquée payée' : 'Paiement retiré'); break;
+    case 'paye':
+      $i['paye'] = empty($in['annuler']) ? date('c') : null; c99_log($i, $i['paye'] ? 'Marquée payée' : 'Paiement retiré');
+      // Paiement reçu : la place est confirmée et l'e-mail de confirmation part
+      if ($i['paye'] && in_array($i['statut'], ['recue', 'attente'], true)) { $set('confirmee', 'Confirmée après paiement'); $envoi = ['confirmee', $i]; }
+      break;
     case 'note': $i['note'] = trim(mb_substr((string)($in['note'] ?? ''), 0, 2000)); break;
     case 'supprimer': array_splice($list, $k, 1); return ['ok' => true];
     default: return ['erreur' => 'action'];
@@ -149,7 +152,7 @@ if ($envoi) {
   $i = $envoi[1];
   $rang = c99_rang_attente(c99_list(), $i['id']);
   $ok = match ($envoi[0]) {
-    'confirmee' => c99_mail_confirmee($i, $r, $envoi[2] ?? false),
+    'confirmee' => c99_mail_confirmee($i, $r),
     'attente' => c99_mail_attente($i, $r, $rang),
     'recue' => c99_mail_recue($i, $r),
     'refusee' => c99_mail_refusee($i, $r),

@@ -148,8 +148,10 @@ function c99_mail($to, $subject, $blocks, $extra = []) {
     . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px">'
     // En tête de la carte blanche : le logo noir, puis la date et l'heure comme sur l'affiche
     . "<tr><td style=\"padding:32px 24px 12px;background:#FFFFFF\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">"
-    . "<tr><td style=\"padding:0 0 6px\"><a href=\"" . C99_SITE . "\" style=\"text-decoration:none\"><img src=\"" . C99_SITE . "/assets/logo-noir.png\" width=\"260\" height=\"50\" alt=\"La Chambre 99\" style=\"display:block;width:260px;max-width:100%;height:auto;border:0\"></a></td></tr>"
-    . "<tr><td style=\"padding:0 0 30px\"><table role=\"presentation\" width=\"260\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:260px;max-width:100%\"><tr><td style=\"$sans;font-size:10px;line-height:15px;letter-spacing:0.5px;text-transform:uppercase;color:$ink\">Date<br>Heure</td><td align=\"right\" style=\"$sans;font-size:10px;line-height:15px;letter-spacing:0.5px;text-transform:uppercase;color:$ink\">13 01 27<br>14:00</td></tr></table></td></tr>"
+    . "<tr><td style=\"padding:0 0 32px\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr>"
+    . "<td align=\"left\" valign=\"middle\"><a href=\"" . C99_SITE . "\" style=\"text-decoration:none\"><img src=\"" . C99_SITE . "/assets/logo-noir.png\" width=\"150\" height=\"29\" alt=\"La Chambre 99\" style=\"display:block;width:150px;height:auto;border:0\"></a></td>"
+    . "<td align=\"right\" valign=\"middle\" style=\"$sans;font-size:11px;line-height:15px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:$ink\">Drickson</td>"
+    . "</tr></table></td></tr>"
     . "$rows</table></td></tr>"
     . "<tr><td style=\"padding:22px 0 0\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td style=\"$mono;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:$ink\">Workshop freestyle</td><td align=\"right\" style=\"$mono;font-size:11px;letter-spacing:1px;text-transform:uppercase\"><a href=\"https://www.instagram.com/drickson99/\" style=\"color:$ink;text-decoration:none\">@drickson99</a></td></tr>"
     . "<tr><td colspan=\"2\" style=\"padding:6px 0 0;$mono;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:$mute\">Avec Drickson · " . C99_MAIL . "</td></tr></table></td></tr>"
@@ -184,7 +186,7 @@ function c99_paypal_bloc($r, $i) {
   $url = c99_paypal($r['paypal'], (float)$r['montant']);
   if (!$url) return [];
   return [
-    'Tu peux régler ta place par PayPal, en quelques secondes. Sur PayPal, choisis bien **« Entre proches »** :',
+    'Pour bloquer ta place, il reste à la régler par PayPal, en quelques secondes. Choisis bien **« Entre proches »** :',
     ['cta' => 'Régler ma place' . ($r['montant'] ? ' · ' . c99_eur($r['montant']) : ''), 'url' => $url, 'note' => 'Paiement par PayPal · choisis **« Entre proches »**'],
   ];
 }
@@ -207,21 +209,27 @@ function c99_mail_attente($i, $r, $rang) {
     'Drickson',
   ], ['Auto-Submitted' => 'auto-replied']);
 }
-function c99_mail_confirmee($i, $r, $avecPaypal = false) {
-  return c99_mail($i['email'], 'La Chambre 99 · Ta place est confirmée', array_merge([
+// Confirmation : envoyée une fois le paiement reçu (ou directement si pas de paiement). Jamais de lien PayPal ici.
+function c99_mail_confirmee($i, $r) {
+  return c99_mail($i['email'], 'La Chambre 99 · Ta place est confirmée', [
     ['titre' => 'C’est confirmé, ' . $i['prenom'] . '.'],
     'Ta place au workshop **La Chambre 99** est confirmée. Voici l’essentiel :',
     c99_details($r),
     $r['infos'] ?: '',
     ['cta' => 'Voir ma place', 'url' => c99_lien($i)],
     'Sur ta page : l’adresse, l’itinéraire, l’ajout à ton calendrier, et l’annulation si tu ne peux plus venir.',
-  ], $avecPaypal ? c99_paypal_bloc($r, $i) : [], ['À très vite,', 'Drickson']));
+    'À très vite,',
+    'Drickson',
+  ]);
 }
+// Étape avant la confirmation : le lien de paiement. La place est confirmée par un autre e-mail une fois payée.
 function c99_mail_paypal($i, $r) {
-  return c99_mail($i['email'], 'La Chambre 99 · Régler ta place', array_merge([
-    ['titre' => 'Ta place, ' . $i['prenom'] . '.'],
+  return c99_mail($i['email'], 'La Chambre 99 · Règle ta place', array_merge([
+    ['titre' => 'Plus qu’une étape, ' . $i['prenom'] . '.'],
+    'Une place t’attend au workshop **La Chambre 99**.',
   ], c99_paypal_bloc($r, $i), [
     c99_details($r, false),
+    'Dès réception du paiement, je te confirme ta place par e-mail.',
     'Drickson',
   ]));
 }

@@ -183,7 +183,7 @@ const act = async (a, id, extra = {}) => {
 
 const MSG = {
   confirmer: 'Confirmée · e-mail envoyé', attente: 'En liste d’attente', refuser: 'Refusée', rouvrir: 'Remise à confirmer',
-  annuler: 'Place annulée', renvoyer: 'E-mail renvoyé', paypal: 'Lien PayPal envoyé', paye: 'Marquée payée', 'paye-non': 'Paiement retiré', supprimer: 'Supprimée',
+  annuler: 'Place annulée', renvoyer: 'E-mail renvoyé', paypal: 'Lien de paiement envoyé', paye: 'Payée · place confirmée', 'paye-non': 'Paiement retiré', supprimer: 'Supprimée',
 };
 
 $('#list').addEventListener('click', (e) => { const r = e.target.closest('[data-open]'); if (r) go('fiche', r.dataset.open); });
@@ -202,7 +202,10 @@ $('#v-fiche').addEventListener('click', async (e) => {
   if (a === 'attente' || a === 'rouvrir') extra.mail = confirm(a === 'attente' ? 'Lui envoyer l’e-mail de liste d’attente ?' : 'Lui écrire qu’une place s’est libérée ?');
   if (a === 'annuler' && !confirm(`Annuler la place de ${i.prenom} ${i.nom} ? (pas d’e-mail envoyé)`)) return;
   if (a === 'supprimer' && !confirm(`Supprimer définitivement ${i.prenom} ${i.nom} ? Ça ne se rattrape pas.`)) return;
-  if (a === 'paypal' && !confirm(`Envoyer le lien PayPal à ${i.email} ?`)) return;
+  if (a === 'paypal' && !confirm(`Envoyer le lien de paiement à ${i.email} ?`)) return;
+  if (a === 'paye' && !confirm(['recue', 'attente'].includes(i.statut)
+    ? `Paiement reçu de ${i.prenom} ${i.nom} ? Sa place est confirmée et elle reçoit l’e-mail de confirmation.`
+    : `Marquer ${i.prenom} ${i.nom} comme payée ?`)) return;
   b.disabled = true;
   if (await act(a === 'paye-non' ? 'paye' : a, id, a === 'paye-non' ? { annuler: 1 } : extra)) toast(MSG[a]);
   b.disabled = false;
@@ -223,13 +226,23 @@ const askConfirm = (i) => {
   $('#confirm-name').textContent = `${i.prenom} ${i.nom}`;
   $('#confirm-pp-wrap').hidden = !data.paypal;
   $('#confirm-pp').checked = !!data.paypal && !i.paye;
+  // Avec paiement : elle reçoit d'abord le lien PayPal, la confirmation part quand tu marques « Payé »
+  const sync = () => {
+    const pp = $('#confirm-pp').checked && !$('#confirm-pp-wrap').hidden;
+    $('#confirm-hint').textContent = pp
+      ? 'Elle reçoit le lien de paiement. Sa place sera confirmée, avec l’e-mail de confirmation, quand tu la marqueras « Payé ».'
+      : 'Elle reçoit l’e-mail de confirmation avec le lien vers sa place : date, adresse, itinéraire, calendrier et annulation.';
+    $('#confirm-ok').textContent = pp ? 'Envoyer le lien de paiement' : 'Confirmer et envoyer';
+  };
+  $('#confirm-pp').onchange = sync; sync();
   const conf = data.inscriptions.filter((x) => x.statut === 'confirmee').length;
   $('#confirm-warn').textContent = conf >= data.reglages.places ? `Attention : déjà ${conf} confirmées pour ${data.reglages.places} places.` : '';
   dlg.returnValue = '';
   dlg.showModal();
   dlg.onclose = async () => {
     if (dlg.returnValue !== 'oui') return;
-    const extra = { paypal: $('#confirm-pp').checked ? 1 : 0 };
+    if ($('#confirm-pp').checked && data.paypal) { if (await act('paypal', i.id, {})) toast(MSG.paypal); return; }
+    const extra = {};
     if (conf >= data.reglages.places) extra.forcer = 1;
     if (await act('confirmer', i.id, extra)) toast(MSG.confirmer);
   };
